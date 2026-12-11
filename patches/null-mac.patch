@@ -3769,9 +3769,18 @@ index c2d8004f00..ed643fdbcc 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/app/resources/generated_resources_ko.xtb b/chrome/app/resources/generated_resources_ko.xtb
-index 02546ed1e4..60d2ff6d22 100644
+index 02546ed1e4..1daf6b65a2 100644
 --- a/chrome/app/resources/generated_resources_ko.xtb
 +++ b/chrome/app/resources/generated_resources_ko.xtb
+@@ -4242,7 +4242,7 @@
+ <translation id="4625905218692741757">회색 기본 색상</translation>
+ <translation id="4627107755957573804">사이트 및 앱에서 기존 계정을 업그레이드하여 패스키를 사용하도록 허용합니다</translation>
+ <translation id="4627442949885028695">다른 기기에서 계속</translation>
+-<translation id="4629521233550547305"><ph name="PROFILE_NAME" /> 프로필 열기</translation>
++<translation id="4629521233550547305"><ph name="PROFILE_NAME" /> 워크스페이스 열기</translation>
+ <translation id="4629803160911640220">신뢰</translation>
+ <translation id="4631637535315947773">최근에 사용하지 않았기 때문에 자주 방문한 사이트의 바로가기가 삭제되었습니다.</translation>
+ <translation id="4632655012900268062">카드 맞춤설정</translation>
 @@ -9607,4 +9607,6 @@
  <translation id="998347228911661591">탭 그룹 동기화</translation>
  <translation id="998747458861718449">검사(&amp;N)</translation>
@@ -4516,18 +4525,29 @@ index 31f8965ce7..fd6ba7dbc1 100644
            </if> <!-- _is_chrome_for_testing_branded -->
          </else>
 diff --git a/chrome/app/vector_icons/BUILD.gn b/chrome/app/vector_icons/BUILD.gn
-index edbe5e5bed..a9a51e40a1 100644
+index edbe5e5bed..4ea9b1b577 100644
 --- a/chrome/app/vector_icons/BUILD.gn
 +++ b/chrome/app/vector_icons/BUILD.gn
-@@ -323,6 +323,12 @@ aggregate_vector_icons("chrome_vector_icons") {
+@@ -323,6 +323,23 @@ aggregate_vector_icons("chrome_vector_icons") {
      "submit_feedback_old.icon",
      "supervised_user_circle_filled.icon",
      "supervisor_account_circle_old.icon",
++    "swash_back.icon",
++    "swash_bookmark.icon",
++    "swash_bookmark_filled.icon",
++    "swash_extension.icon",
++    "swash_forward.icon",
++    "swash_home.icon",
 +    "swash_mask.icon",
 +    "swash_menu.icon",
++    "swash_reload.icon",
 +    "swash_settings.icon",
-+    "swash_star.icon",
-+    "swash_star_filled.icon",
++    "swash_split.icon",
++    "swash_split_down.icon",
++    "swash_split_left.icon",
++    "swash_split_right.icon",
++    "swash_split_up.icon",
++    "swash_stop.icon",
 +    "swash_workspace.icon",
      "sync_chrome_refresh_old.icon",
      "sync_circle_custom.icon",
@@ -4694,6 +4714,168 @@ index 31cb949b87..f12c222a89 100644
 +CUBIC_TO, 2.36, 13.23, 2.25, 13.11, 2.19, 13.01,
 +CUBIC_TO, 2.13, 12.91, 2, 12.91, 2.09, 12.66,
  CLOSE
+diff --git a/chrome/app/vector_icons/swash_back.icon b/chrome/app/vector_icons/swash_back.icon
+new file mode 100644
+index 0000000000..19b4f1ee1c
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_back.icon
+@@ -0,0 +1,12 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 16, 10,
++LINE_TO, 4.6f, 10,
++MOVE_TO, 9.6f, 5,
++LINE_TO, 4.6f, 10,
++LINE_TO, 9.6f, 15,
+diff --git a/chrome/app/vector_icons/swash_bookmark.icon b/chrome/app/vector_icons/swash_bookmark.icon
+new file mode 100644
+index 0000000000..dbcdeb6342
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_bookmark.icon
+@@ -0,0 +1,16 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 7.1f, 3.2f,
++LINE_TO, 12.9f, 3.2f,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 14.7f, 5,
++LINE_TO, 14.7f, 16.4f,
++LINE_TO, 10, 13.1f,
++LINE_TO, 5.3f, 16.4f,
++LINE_TO, 5.3f, 5,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 7.1f, 3.2f,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_bookmark_filled.icon b/chrome/app/vector_icons/swash_bookmark_filled.icon
+new file mode 100644
+index 0000000000..1a99ef7d6f
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_bookmark_filled.icon
+@@ -0,0 +1,27 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 7.1f, 3.2f,
++LINE_TO, 12.9f, 3.2f,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 14.7f, 5,
++LINE_TO, 14.7f, 16.4f,
++LINE_TO, 10, 13.1f,
++LINE_TO, 5.3f, 16.4f,
++LINE_TO, 5.3f, 5,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 7.1f, 3.2f,
++CLOSE,
++NEW_PATH,
++FILL_RULE_NONZERO,
++MOVE_TO, 7.1f, 3.2f,
++LINE_TO, 12.9f, 3.2f,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 14.7f, 5,
++LINE_TO, 14.7f, 16.4f,
++LINE_TO, 10, 13.1f,
++LINE_TO, 5.3f, 16.4f,
++LINE_TO, 5.3f, 5,
++ARC_TO, 1.8f, 1.8f, 0, 0, 1, 7.1f, 3.2f,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_extension.icon b/chrome/app/vector_icons/swash_extension.icon
+new file mode 100644
+index 0000000000..2bfd947f53
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_extension.icon
+@@ -0,0 +1,42 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 4.5f, 3.2f,
++LINE_TO, 7.3f, 3.2f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 8.6f, 4.5f,
++LINE_TO, 8.6f, 7.3f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 7.3f, 8.6f,
++LINE_TO, 4.5f, 8.6f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 3.2f, 7.3f,
++LINE_TO, 3.2f, 4.5f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 4.5f, 3.2f,
++CLOSE,
++MOVE_TO, 4.5f, 10.8f,
++LINE_TO, 7.3f, 10.8f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 8.6f, 12.1f,
++LINE_TO, 8.6f, 14.9f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 7.3f, 16.2f,
++LINE_TO, 4.5f, 16.2f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 3.2f, 14.9f,
++LINE_TO, 3.2f, 12.1f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 4.5f, 10.8f,
++CLOSE,
++MOVE_TO, 12.1f, 10.8f,
++LINE_TO, 14.9f, 10.8f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 16.2f, 12.1f,
++LINE_TO, 16.2f, 14.9f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 14.9f, 16.2f,
++LINE_TO, 12.1f, 16.2f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 10.8f, 14.9f,
++LINE_TO, 10.8f, 12.1f,
++ARC_TO, 1.3f, 1.3f, 0, 0, 1, 12.1f, 10.8f,
++CLOSE,
++MOVE_TO, 13.5f, 2.4f,
++LINE_TO, 17, 5.9f,
++LINE_TO, 13.5f, 9.4f,
++LINE_TO, 10, 5.9f,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_forward.icon b/chrome/app/vector_icons/swash_forward.icon
+new file mode 100644
+index 0000000000..775aa84f17
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_forward.icon
+@@ -0,0 +1,12 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 4, 10,
++LINE_TO, 15.4f, 10,
++MOVE_TO, 10.4f, 5,
++LINE_TO, 15.4f, 10,
++LINE_TO, 10.4f, 15,
+diff --git a/chrome/app/vector_icons/swash_home.icon b/chrome/app/vector_icons/swash_home.icon
+new file mode 100644
+index 0000000000..90fa9b070b
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_home.icon
+@@ -0,0 +1,17 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 4.6f, 8.4f,
++LINE_TO, 10, 3.9f,
++LINE_TO, 15.4f, 8.4f,
++LINE_TO, 15.4f, 15.6f,
++LINE_TO, 11.7f, 15.6f,
++LINE_TO, 11.7f, 11.4f,
++LINE_TO, 8.3f, 11.4f,
++LINE_TO, 8.3f, 15.6f,
++LINE_TO, 4.6f, 15.6f,
++CLOSE,
 diff --git a/chrome/app/vector_icons/swash_mask.icon b/chrome/app/vector_icons/swash_mask.icon
 new file mode 100644
 index 0000000000..0679977ad0
@@ -4743,6 +4925,25 @@ index 0000000000..82f1e8bfd3
 +CIRCLE, 10, 4.6f, 1.4f,
 +CIRCLE, 10, 10, 1.4f,
 +CIRCLE, 10, 15.4f, 1.4f,
+diff --git a/chrome/app/vector_icons/swash_reload.icon b/chrome/app/vector_icons/swash_reload.icon
+new file mode 100644
+index 0000000000..e3b9c25c7e
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_reload.icon
+@@ -0,0 +1,13 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 15.83f, 7.88f,
++ARC_TO, 6.2f, 6.2f, 0, 1, 0, 15.37f, 13.1f,
++MOVE_TO, 15.37f, 13.1f,
++LINE_TO, 12.22f, 14.37f,
++MOVE_TO, 15.37f, 13.1f,
++LINE_TO, 15.84f, 16.47f,
 diff --git a/chrome/app/vector_icons/swash_settings.icon b/chrome/app/vector_icons/swash_settings.icon
 new file mode 100644
 index 0000000000..1a456c9bfa
@@ -4791,12 +4992,12 @@ index 0000000000..1a456c9bfa
 +ARC_TO, 6, 6, 0, 0, 1, 8.45f, 4.2f,
 +CLOSE,
 +CIRCLE, 10, 10, 2.5f,
-diff --git a/chrome/app/vector_icons/swash_star.icon b/chrome/app/vector_icons/swash_star.icon
+diff --git a/chrome/app/vector_icons/swash_split.icon b/chrome/app/vector_icons/swash_split.icon
 new file mode 100644
-index 0000000000..d31eba9132
+index 0000000000..63e08f7982
 --- /dev/null
-+++ b/chrome/app/vector_icons/swash_star.icon
-@@ -0,0 +1,18 @@
++++ b/chrome/app/vector_icons/swash_split.icon
+@@ -0,0 +1,19 @@
 +// Copyright 2026 The Swash Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -4804,23 +5005,24 @@ index 0000000000..d31eba9132
 +CANVAS_DIMENSIONS, 20,
 +STROKE, 1.6f,
 +FILL_RULE_NONZERO,
-+MOVE_TO, 10, 3,
-+LINE_TO, 12, 7.85f,
-+LINE_TO, 17.23f, 8.25f,
-+LINE_TO, 13.23f, 11.65f,
-+LINE_TO, 14.47f, 16.75f,
-+LINE_TO, 10, 14,
-+LINE_TO, 5.53f, 16.75f,
-+LINE_TO, 6.77f, 11.65f,
-+LINE_TO, 2.77f, 8.25f,
-+LINE_TO, 8, 7.85f,
++MOVE_TO, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 5.2f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 3, 13.6f,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
 +CLOSE,
-diff --git a/chrome/app/vector_icons/swash_star_filled.icon b/chrome/app/vector_icons/swash_star_filled.icon
++MOVE_TO, 10, 4.2f,
++LINE_TO, 10, 15.8f,
+diff --git a/chrome/app/vector_icons/swash_split_down.icon b/chrome/app/vector_icons/swash_split_down.icon
 new file mode 100644
-index 0000000000..0b8d90dc64
+index 0000000000..50ddd93eac
 --- /dev/null
-+++ b/chrome/app/vector_icons/swash_star_filled.icon
-@@ -0,0 +1,31 @@
++++ b/chrome/app/vector_icons/swash_split_down.icon
+@@ -0,0 +1,28 @@
 +// Copyright 2026 The Swash Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -4828,30 +5030,146 @@ index 0000000000..0b8d90dc64
 +CANVAS_DIMENSIONS, 20,
 +STROKE, 1.6f,
 +FILL_RULE_NONZERO,
-+MOVE_TO, 10, 3,
-+LINE_TO, 12, 7.85f,
-+LINE_TO, 17.23f, 8.25f,
-+LINE_TO, 13.23f, 11.65f,
-+LINE_TO, 14.47f, 16.75f,
-+LINE_TO, 10, 14,
-+LINE_TO, 5.53f, 16.75f,
-+LINE_TO, 6.77f, 11.65f,
-+LINE_TO, 2.77f, 8.25f,
-+LINE_TO, 8, 7.85f,
++MOVE_TO, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 5.2f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 3, 13.6f,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
 +CLOSE,
++MOVE_TO, 3, 10,
++LINE_TO, 17, 10,
 +NEW_PATH,
 +FILL_RULE_NONZERO,
-+MOVE_TO, 10, 3,
-+LINE_TO, 12, 7.85f,
-+LINE_TO, 17.23f, 8.25f,
-+LINE_TO, 13.23f, 11.65f,
-+LINE_TO, 14.47f, 16.75f,
-+LINE_TO, 10, 14,
-+LINE_TO, 5.53f, 16.75f,
-+LINE_TO, 6.77f, 11.65f,
-+LINE_TO, 2.77f, 8.25f,
-+LINE_TO, 8, 7.85f,
++MOVE_TO, 3, 10,
++LINE_TO, 3, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 0, 5.2f, 15.8f,
++LINE_TO, 14.8f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 0, 17, 13.6f,
++LINE_TO, 17, 10,
 +CLOSE,
+diff --git a/chrome/app/vector_icons/swash_split_left.icon b/chrome/app/vector_icons/swash_split_left.icon
+new file mode 100644
+index 0000000000..51d8c01ee4
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_split_left.icon
+@@ -0,0 +1,28 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 5.2f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 3, 13.6f,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
++CLOSE,
++MOVE_TO, 10, 4.2f,
++LINE_TO, 10, 15.8f,
++NEW_PATH,
++FILL_RULE_NONZERO,
++MOVE_TO, 10, 4.2f,
++LINE_TO, 5.2f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 0, 3, 6.4f,
++LINE_TO, 3, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 0, 5.2f, 15.8f,
++LINE_TO, 10, 15.8f,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_split_right.icon b/chrome/app/vector_icons/swash_split_right.icon
+new file mode 100644
+index 0000000000..8d5029d5c0
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_split_right.icon
+@@ -0,0 +1,28 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 5.2f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 3, 13.6f,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
++CLOSE,
++MOVE_TO, 10, 4.2f,
++LINE_TO, 10, 15.8f,
++NEW_PATH,
++FILL_RULE_NONZERO,
++MOVE_TO, 10, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 10, 15.8f,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_split_up.icon b/chrome/app/vector_icons/swash_split_up.icon
+new file mode 100644
+index 0000000000..c07208a4c3
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_split_up.icon
+@@ -0,0 +1,28 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 13.6f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 14.8f, 15.8f,
++LINE_TO, 5.2f, 15.8f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 3, 13.6f,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
++CLOSE,
++MOVE_TO, 3, 10,
++LINE_TO, 17, 10,
++NEW_PATH,
++FILL_RULE_NONZERO,
++MOVE_TO, 3, 10,
++LINE_TO, 3, 6.4f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 5.2f, 4.2f,
++LINE_TO, 14.8f, 4.2f,
++ARC_TO, 2.2f, 2.2f, 0, 0, 1, 17, 6.4f,
++LINE_TO, 17, 10,
++CLOSE,
+diff --git a/chrome/app/vector_icons/swash_stop.icon b/chrome/app/vector_icons/swash_stop.icon
+new file mode 100644
+index 0000000000..c01aff57b2
+--- /dev/null
++++ b/chrome/app/vector_icons/swash_stop.icon
+@@ -0,0 +1,11 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 20,
++STROKE, 1.6f,
++FILL_RULE_NONZERO,
++MOVE_TO, 5.6f, 5.6f,
++LINE_TO, 14.4f, 14.4f,
++MOVE_TO, 14.4f, 5.6f,
++LINE_TO, 5.6f, 14.4f,
 diff --git a/chrome/app/vector_icons/swash_workspace.icon b/chrome/app/vector_icons/swash_workspace.icon
 new file mode 100644
 index 0000000000..8a49c42114
@@ -4930,6 +5248,103 @@ index 17655bedbb..e66cbb3af7 100644
    (*s_allowlist)[contextual_search::kDriveConsentState] =
        settings_api::PrefType::kNumber;
    (*s_allowlist)[::prefs::kShowForwardButton] =
+diff --git a/chrome/browser/extensions/chrome_extension_web_contents_observer.cc b/chrome/browser/extensions/chrome_extension_web_contents_observer.cc
+index c770427e60..ad108676ba 100644
+--- a/chrome/browser/extensions/chrome_extension_web_contents_observer.cc
++++ b/chrome/browser/extensions/chrome_extension_web_contents_observer.cc
+@@ -14,6 +14,7 @@
+ #include "chrome/browser/extensions/chrome_extension_frame_host.h"
+ #include "chrome/browser/extensions/extension_util.h"
+ #include "chrome/browser/extensions/window_controller.h"
++#include "chrome/common/chrome_isolated_world_ids.h"
+ #include "chrome/common/url_constants.h"
+ #include "components/version_info/version_info.h"
+ #include "content/public/browser/browser_context.h"
+@@ -48,6 +49,59 @@ ChromeExtensionWebContentsObserver::ChromeExtensionWebContentsObserver(
+       content::WebContentsUserData<ChromeExtensionWebContentsObserver>(
+           *web_contents) {}
+ 
++#if BUILDFLAG(IS_MAC)
++namespace {
++
++// Runs on the Chrome Web Store: button labels say Swash instead of Chrome and
++// the "Switch to Chrome" banner is hidden. Stays active for in-page navigation.
++constexpr char kSwashWebStoreScript[] = R"JS((() => {
++  if (window.__swashWebStore) return;
++  window.__swashWebStore = true;
++  const labels = /^(Add to Chrome|Remove from Chrome|Chrome에 추가|Chrome에서 삭제|Chrome에서 제거)$/;
++  const banner = /(Switch to Chrome to install|Chrome으로 전환하여)/;
++  const fix = () => {
++    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
++    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++      const text = node.nodeValue.trim();
++      if (labels.test(text)) {
++        node.nodeValue = node.nodeValue.replace('Chrome', 'Swash');
++      } else if (banner.test(text)) {
++        let el = node.parentElement;
++        while (el.parentElement && el.parentElement !== document.body &&
++               el.parentElement.textContent.trim().length < 160) {
++          el = el.parentElement;
++        }
++        el.style.display = 'none';
++      }
++    }
++  };
++  let scheduled = false;
++  new MutationObserver(() => {
++    if (scheduled) return;
++    scheduled = true;
++    setTimeout(() => { scheduled = false; fix(); }, 100);
++  }).observe(document.body, {childList: true, subtree: true, characterData: true});
++  fix();
++})();)JS";
++
++}  // namespace
++
++void ChromeExtensionWebContentsObserver::
++    DocumentOnLoadCompletedInPrimaryMainFrame() {
++  content::RenderFrameHost* frame = web_contents()->GetPrimaryMainFrame();
++  const GURL& url = frame->GetLastCommittedURL();
++  if (!url.SchemeIs("https") ||
++      !(url.host() == "chromewebstore.google.com" ||
++        (url.host() == "chrome.google.com" &&
++         url.path().starts_with("/webstore")))) {
++    return;
++  }
++  frame->ExecuteJavaScriptInIsolatedWorld(
++      base::UTF8ToUTF16(std::string_view(kSwashWebStoreScript)),
++      base::NullCallback(), ISOLATED_WORLD_ID_CHROME_INTERNAL);
++}
++#endif  // BUILDFLAG(IS_MAC)
++
+ ChromeExtensionWebContentsObserver::~ChromeExtensionWebContentsObserver() =
+     default;
+ 
+diff --git a/chrome/browser/extensions/chrome_extension_web_contents_observer.h b/chrome/browser/extensions/chrome_extension_web_contents_observer.h
+index f6a9482268..c5523349cb 100644
+--- a/chrome/browser/extensions/chrome_extension_web_contents_observer.h
++++ b/chrome/browser/extensions/chrome_extension_web_contents_observer.h
+@@ -12,6 +12,7 @@
+ 
+ #include "content/public/browser/web_contents_user_data.h"
+ #include "extensions/browser/extension_web_contents_observer.h"
++#include "build/build_config.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "extensions/common/stack_frame.h"
+ 
+@@ -48,6 +49,12 @@ class ChromeExtensionWebContentsObserver
+   explicit ChromeExtensionWebContentsObserver(
+       content::WebContents* web_contents);
+ 
++#if BUILDFLAG(IS_MAC)
++  // content::WebContentsObserver:
++  // Swash: shows Swash instead of Chrome on the Chrome Web Store page.
++  void DocumentOnLoadCompletedInPrimaryMainFrame() override;
++#endif
++
+   // ExtensionWebContentsObserver:
+   void InitializeRenderFrame(
+       content::RenderFrameHost* render_frame_host) override;
 diff --git a/chrome/browser/favicon/favicon_utils.cc b/chrome/browser/favicon/favicon_utils.cc
 index 407648984e..84460e87c1 100644
 --- a/chrome/browser/favicon/favicon_utils.cc
@@ -5047,6 +5462,57 @@ index dbd3336c4d..05e15da9ca 100644
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
  #if BUILDFLAG(IS_ANDROID)
    registry->RegisterStringPref(
+diff --git a/chrome/browser/resources/bookmarks/bookmarks.html b/chrome/browser/resources/bookmarks/bookmarks.html
+index 751a85a5cb..263d29bbcf 100644
+--- a/chrome/browser/resources/bookmarks/bookmarks.html
++++ b/chrome/browser/resources/bookmarks/bookmarks.html
+@@ -22,12 +22,12 @@
+ 
+     @media (prefers-color-scheme: dark) {
+       html {
+-        background: var(--md-background-color);
++        background: var(--swash-page-background, var(--md-background-color));
+       }
+     }
+ 
+     html[webui-refresh-2026] {
+-      background: var(--color-webui-page-background);
++      background: var(--swash-page-background, var(--color-webui-page-background));
+     }
+   </style>
+ </head>
+diff --git a/chrome/browser/resources/downloads/downloads.html b/chrome/browser/resources/downloads/downloads.html
+index 9129a9e46d..4d70d40dd1 100644
+--- a/chrome/browser/resources/downloads/downloads.html
++++ b/chrome/browser/resources/downloads/downloads.html
+@@ -30,7 +30,7 @@
+     }
+ 
+     html[webui-refresh-2026] {
+-      background: var(--color-webui-page-background);
++      background: var(--swash-page-background, var(--color-webui-page-background));
+     }
+   </style>
+ </head>
+diff --git a/chrome/browser/resources/history/history.html b/chrome/browser/resources/history/history.html
+index a8bed1117a..6881bb2d8b 100644
+--- a/chrome/browser/resources/history/history.html
++++ b/chrome/browser/resources/history/history.html
+@@ -33,12 +33,12 @@
+ <if expr="not is_android">
+     @media (prefers-color-scheme: dark) {
+       html {
+-        background: var(--md-background-color);
++        background: var(--swash-page-background, var(--md-background-color));
+       }
+     }
+ 
+     html[webui-refresh-2026] {
+-      background: var(--color-webui-page-background);
++      background: var(--swash-page-background, var(--color-webui-page-background));
+     }
+ </if>
+ 
 diff --git a/chrome/browser/resources/new_tab_page/BUILD.gn b/chrome/browser/resources/new_tab_page/BUILD.gn
 index 616e30bb8f..cbe7b1bbd7 100644
 --- a/chrome/browser/resources/new_tab_page/BUILD.gn
@@ -5733,6 +6199,42 @@ index 9521ff4ee7..90922b536c 100644
  window.addEventListener('load', function() {
    let cookieSettingsUrl;
  
+diff --git a/chrome/browser/resources/settings/about_page/about_page.css b/chrome/browser/resources/settings/about_page/about_page.css
+index 2987e61a89..0079e04243 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.css
++++ b/chrome/browser/resources/settings/about_page/about_page.css
+@@ -54,3 +54,18 @@ cr-icon[icon='cr:error-filled'] {
+ cr-button {
+   white-space: nowrap;
+ }
++
++.cr-row.first.swash-hero {
++  position: relative;
++}
++
++/* Swash: faint ribbon motif */
++.cr-row.first.swash-hero::after {
++  background-color: var(--cr-primary-text-color, currentColor);
++  content: '';
++  inset: 0;
++  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 64'%3E%3Cpath d='M0 52C150 50 270 34 350 18S450 2 480 0L480 5C450 8 380 24 340 32S150 56 0 58Z'/%3E%3Cpath fill-opacity='.5' d='M0 59C150 58 270 44 350 30S450 14 480 11L480 14C450 18 380 34 340 42S150 64 0 64Z'/%3E%3C/svg%3E") right center / auto 100% no-repeat;
++  opacity: 0.07;
++  pointer-events: none;
++  position: absolute;
++}
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+index f736b23b36..f841f5a965 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -11,7 +11,7 @@ import type {SettingsAboutPageElement} from './about_page.js';
+ export function getHtml(this: SettingsAboutPageElement) {
+   return html`<!--_html_template_start_-->
+ <settings-section page-title="$i18n{aboutPageTitle}">
+-  <div class="cr-row two-line first">
++  <div class="cr-row two-line first swash-hero">
+     <img id="productLogo" @click="${this.onProductLogoClick_}"
+         srcset="chrome://theme/current-channel-logo@1x 1x,
+                 chrome://theme/current-channel-logo@2x 2x"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.css b/chrome/browser/resources/settings/appearance_page/appearance_page.css
 index 77a109485a..800999ca37 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.css
@@ -6447,6 +6949,33 @@ index f451ff77fa..2b16473b34 100644
    override disconnectedCallback() {
      super.disconnectedCallback();
  
+diff --git a/chrome/browser/resources/settings/settings_ui/settings_ui.css b/chrome/browser/resources/settings/settings_ui/settings_ui.css
+index a6b438370f..ecf1660436 100644
+--- a/chrome/browser/resources/settings/settings_ui/settings_ui.css
++++ b/chrome/browser/resources/settings/settings_ui/settings_ui.css
+@@ -52,6 +52,7 @@
+ 
+ cr-toolbar {
+   min-height: 56px;
++  position: relative;
+   --cr-toolbar-center-basis: var(--settings-main-basis);
+ }
+ 
+@@ -125,3 +126,14 @@ settings-search-dropdown {
+     padding: 0 3px;
+   }
+ }
++
++/* Swash: faint ribbon motif */
++cr-toolbar::after {
++  background-color: var(--cr-primary-text-color, currentColor);
++  content: '';
++  inset: 0;
++  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 64'%3E%3Cpath d='M0 52C150 50 270 34 350 18S450 2 480 0L480 5C450 8 380 24 340 32S150 56 0 58Z'/%3E%3Cpath fill-opacity='.5' d='M0 59C150 58 270 44 350 30S450 14 480 11L480 14C450 18 380 34 340 42S150 64 0 64Z'/%3E%3C/svg%3E") right center / auto 100% no-repeat;
++  opacity: 0.07;
++  pointer-events: none;
++  position: absolute;
++}
 diff --git a/chrome/browser/resources/signin/BUILD.gn b/chrome/browser/resources/signin/BUILD.gn
 index 7e88cbee48..614e302f69 100644
 --- a/chrome/browser/resources/signin/BUILD.gn
@@ -6590,7 +7119,7 @@ index 5b0ea40262..fe29083867 100644
            <img id="avatar" alt="" src="${this.pictureUrl_}">
            ${!this.isLocalProfileCreation_ ? html`
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.css b/chrome/browser/resources/signin/profile_picker/profile_card.css
-index c8cfc59789..ca3d1e940d 100644
+index c8cfc59789..c6fa717c0a 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.css
 @@ -82,35 +82,22 @@ div.profile-card-info {
@@ -6642,7 +7171,7 @@ index c8cfc59789..ca3d1e940d 100644
  }
  
  cr-tooltip {
-@@ -131,8 +118,76 @@ cr-tooltip {
+@@ -131,8 +118,84 @@ cr-tooltip {
    cr-icon {
      --iron-icon-fill-color: var(--google-grey-500);
    }
@@ -6666,10 +7195,12 @@ index c8cfc59789..ca3d1e940d 100644
 +  #profileCardButton[disabled] {
 +    cursor: default;
 +  }
-+
+ 
+-  #hoverUnderline {
+-    border-color: var(--google-grey-700);
 +  #profileCardButton:focus-visible {
 +    box-shadow: inset 0 0 0 2px var(--workspace-focus);
-+  }
+   }
 +
 +  #profileIdentity {
 +    display: grid;
@@ -6711,18 +7242,24 @@ index c8cfc59789..ca3d1e940d 100644
 +    text-align: center;
 +    width: auto;
 +  }
- 
--  #hoverUnderline {
--    border-color: var(--google-grey-700);
++
 +  @media (max-height: 540px) {
 +    #gaiaName,
 +    #forceSigninContainer {
 +      bottom: 8px;
 +    }
-   }
++  }
++}
++
++/* Swash: marks the workspace the Workspaces screen was opened from. */
++#currentWorkspace {
++  color: var(--workspace-muted, var(--cr-secondary-text-color));
++  font-size: 0.8em;
++  margin-top: 4px;
++  text-align: center;
  }
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.html.ts b/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
-index 1bd8f0838e..cb7afd04ea 100644
+index 1bd8f0838e..673fff483d 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
 @@ -5,7 +5,6 @@
@@ -6733,7 +7270,7 @@ index 1bd8f0838e..cb7afd04ea 100644
  
  export function getHtml(this: ProfileCardElement) {
    return html`<!--_html_template_start_-->
-@@ -13,18 +12,23 @@ export function getHtml(this: ProfileCardElement) {
+@@ -13,18 +12,26 @@ export function getHtml(this: ProfileCardElement) {
    <cr-button id="profileCardButton" @click="${this.onProfileClick_}"
        ?disabled="${this.disabled}"
        aria-label="${this.profileState.profileCardButtonLabel}">
@@ -6758,6 +7295,9 @@ index 1bd8f0838e..cb7afd04ea 100644
 +      </div>
 +      <div id="profileName" title="${this.getNameTooltip_()}">
 +        ${this.profileState.localProfileName}
++      </div>
++      <div id="currentWorkspace" ?hidden="${!this.current}">
++        $i18n{swashCurrentWorkspace}
        </div>
      </div>
      <div id="gaiaName" class="profile-card-info secondary-text"
@@ -6766,7 +7306,7 @@ index 1bd8f0838e..cb7afd04ea 100644
        ${this.profileState.gaiaName}
      </div>
      <div id="forceSigninContainer" class="profile-card-info secondary-text"
-@@ -36,35 +40,14 @@ export function getHtml(this: ProfileCardElement) {
+@@ -36,35 +43,14 @@ export function getHtml(this: ProfileCardElement) {
        </cr-icon>
      </div>
    </cr-button>
@@ -6805,7 +7345,7 @@ index 1bd8f0838e..cb7afd04ea 100644
  <!--_html_template_end_-->`;
  }
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.ts b/chrome/browser/resources/signin/profile_picker/profile_card.ts
-index b52c68eb26..1eb574eb30 100644
+index b52c68eb26..7489dce454 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.ts
 @@ -6,11 +6,9 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
@@ -6836,16 +7376,21 @@ index b52c68eb26..1eb574eb30 100644
      profileCardButton: CrButtonElement,
    };
  }
-@@ -51,7 +48,6 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -50,8 +47,8 @@ export class ProfileCardElement extends ProfileCardElementBase {
+ 
    static override get properties() {
      return {
++      current: {type: Boolean, reflect: true},
        profileState: {type: Object},
 -      pattern_: {type: String},
        disabled: {type: Boolean},
        webuiRoundedIconsEnabled_: {type: Boolean},
        profileIndex: {type: Number},
-@@ -63,7 +59,7 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -61,9 +58,10 @@ export class ProfileCardElement extends ProfileCardElementBase {
+ 
+   accessor profileState: ProfileState = createDummyProfileState();
    accessor disabled: boolean = false;
++  accessor current: boolean = false;
    accessor profileIndex: number = -1;
    accessor profilesCount: number = 0;
 -  protected accessor pattern_: string = '.*\\S.*';
@@ -6853,7 +7398,7 @@ index b52c68eb26..1eb574eb30 100644
    protected accessor webuiRoundedIconsEnabled_: boolean =
        loadTimeData.getBoolean('webuiRoundedIconsEnabled');
    private manageProfilesBrowserProxy_: ManageProfilesBrowserProxy =
-@@ -71,37 +67,11 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -71,37 +69,11 @@ export class ProfileCardElement extends ProfileCardElementBase {
  
    override connectedCallback() {
      super.connectedCallback();
@@ -6891,7 +7436,7 @@ index b52c68eb26..1eb574eb30 100644
    private addGaiaNameTooltipListeners_() {
      const showTooltip = () => {
        if (this.isNameTruncated_(this.$.gaiaName)) {
-@@ -121,7 +91,7 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -121,7 +93,7 @@ export class ProfileCardElement extends ProfileCardElementBase {
      this.$.gaiaNameTooltip.addEventListener('mouseenter', hideTooltip);
    }
  
@@ -6900,7 +7445,7 @@ index b52c68eb26..1eb574eb30 100644
      if (this.profileState.hasEnterpriseLabel) {
        return loadTimeData.getString('controlledSettingPolicy');
      }
-@@ -139,48 +109,6 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -139,48 +111,6 @@ export class ProfileCardElement extends ProfileCardElementBase {
          this.profileState.profilePath);
    }
  
@@ -7318,8 +7863,33 @@ index 7b98da0a79..86c1c2ba23 100644
    <div id="avatarContainer">
      <img class="avatar" alt=""
          src="${this.profileThemeInfo.themeGenericAvatar}">
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker.html b/chrome/browser/resources/signin/profile_picker/profile_picker.html
+index 858c2ab96e..3464a3ac78 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker.html
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker.html
+@@ -19,9 +19,19 @@
+       @media (prefers-color-scheme: dark) {
+         html {
+           --md-background-color: rgba(41, 42, 45, 1);
+-          background: var(--md-background-color);
++          background: var(--swash-background, var(--md-background-color));
+         }
+       }
++
++      /* Swash gray design theme; custom sets --swash-background from JS. */
++      html[data-swash-theme='gray'] {
++        --swash-background: #343435;
++        --swash-surface: #3d3d3d;
++        --swash-hover: #49494a;
++        --swash-line: #5a5a5c;
++        --swash-text: #f5f5f5;
++        --swash-muted: #bdbdbd;
++      }
+     </style>
+     <profile-picker-app></profile-picker-app>
+     <script type="module" src="profile_picker.js"></script>
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
-index 71c1edf585..18a486060e 100644
+index 71c1edf585..4a651f3a90 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_app.css
 @@ -48,51 +48,37 @@
@@ -7332,7 +7902,7 @@ index 71c1edf585..18a486060e 100644
 -  #banner-left {
 -    max-width: 320px;
 +:host(:not([app-mode_='glic'])) {
-+  background: #fcfcfc;
++  background: var(--swash-background, #fcfcfc);
 +  color-scheme: light;
 +  position: relative;
 +
@@ -7382,7 +7952,7 @@ index 71c1edf585..18a486060e 100644
 -
    @media (prefers-color-scheme: dark) {
 -    background-image: url(shared_gradient_dark_background.svg);
-+    background: #111;
++    background: var(--swash-background, #111);
 +    color-scheme: dark;
    }
  }
@@ -7413,11 +7983,40 @@ index 6bc7f1e90f..f13ec54a5c 100644
    </profile-picker-main-view>
  
    <cr-lazy-render-lit id="profileTypeChoice"
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_app.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_app.ts
+index 93157a13e8..1f63d8960f 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_app.ts
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_app.ts
+@@ -94,6 +94,24 @@ export class ProfilePickerAppElement extends ProfilePickerAppElementBase {
+   override connectedCallback() {
+     super.connectedCallback();
+     this.setMinimumSize_();
++    this.applySwashTheme_();
++  }
++
++  // Swash: follow the design theme of the workspace the screen came from.
++  private applySwashTheme_() {
++    if (!loadTimeData.valueExists('swashTheme')) {
++      return;
++    }
++    const theme = loadTimeData.getString('swashTheme');
++    const root = document.documentElement;
++    if (!theme) {
++      return;
++    }
++    root.dataset['swashTheme'] = theme;
++    const gradient = loadTimeData.getString('swashGradient');
++    if (theme === 'custom' && gradient) {
++      root.style.setProperty('--swash-background', gradient);
++    }
+   }
+ 
+   override onRouteChange(route: Routes, step: string) {
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
-index 81effe1849..38799c6999 100644
+index 81effe1849..5d4251f217 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.css
-@@ -186,3 +186,290 @@ cr-checkbox {
+@@ -186,3 +186,308 @@ cr-checkbox {
      --iron-icon-stroke-color: rgb(48, 48, 50);
    }
  }
@@ -7511,7 +8110,8 @@ index 81effe1849..38799c6999 100644
 +  margin: 0;
 +  opacity: var(--opacity);
 +  transform: translateX(var(--shift)) rotateY(var(--tilt)) scale(var(--scale));
-+  transition: transform 250ms cubic-bezier(.2, .75, .25, 1), opacity 180ms ease;
++  transition: transform 250ms cubic-bezier(.2, .75, .25, 1), opacity 180ms ease,
++      background-color 180ms ease, border-color 180ms ease;
 +  width: var(--workspace-card-size);
 +}
 +
@@ -7670,6 +8270,23 @@ index 81effe1849..38799c6999 100644
 +  }
 +}
 +
++@keyframes swash-workspace-enter {
++  from {
++    opacity: 0;
++    transform: translateY(10px);
++  }
++  to {
++    opacity: 1;
++    transform: none;
++  }
++}
++
++@media (prefers-reduced-motion: no-preference) {
++  :host([carousel]) .flex-container {
++    animation: swash-workspace-enter 320ms cubic-bezier(.2, .75, .25, 1) both;
++  }
++}
++
 +:host(:not([is-glic_])) .footer {
 +  align-items: center;
 +  border: 0;
@@ -7709,10 +8326,10 @@ index 81effe1849..38799c6999 100644
 +  padding: 0;
 +}
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
-index e1ed80167c..e29c780219 100644
+index e1ed80167c..34bff8ae0d 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.html.ts
-@@ -14,35 +14,56 @@ ${isGlicVersion() ? html`
+@@ -14,35 +14,58 @@ ${isGlicVersion() ? html`
  ` : ''}
  <div class="flex-container">
    <div class="title-container">
@@ -7732,6 +8349,8 @@ index e1ed80167c..e29c780219 100644
 +            data-position="${this.carousel ? this.profilePosition_(index) : ''}"
 +            ?inert="${this.carousel && index !== this.activeProfileIndex_()}"
              .profileState="${item}" .disabled="${this.pickerButtonsDisabled_}"
++            .current="${!!this.currentProfilePath_ &&
++                        item.profilePath === this.currentProfilePath_}"
              .profileIndex="${index}"
              .profilesCount="${this.profilesList_.length}"
 -            @toggle-drag="${this.onToggleDrag_}"
@@ -7784,7 +8403,7 @@ index e1ed80167c..e29c780219 100644
    </div>
    <div id="footer-text" class="subtitle"
        ?hidden="${this.shouldHideFooterText_()}">
-@@ -62,13 +83,13 @@ ${isGlicVersion() ? html`
+@@ -62,13 +85,13 @@ ${isGlicVersion() ? html`
      $i18n{browseAsGuestButton}
    </cr-button>
  
@@ -7801,7 +8420,7 @@ index e1ed80167c..e29c780219 100644
        </cr-toggle>
      </div>
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
-index 75cc89a693..678a7ad7c8 100644
+index 75cc89a693..f17c879f86 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_main_view.ts
 @@ -35,6 +35,9 @@ import {getCss} from './profile_picker_main_view.css.js';
@@ -7814,17 +8433,18 @@ index 75cc89a693..678a7ad7c8 100644
  export enum MoveProfileDirection {
    LEFT = -1,
    RIGHT = 1,
-@@ -74,7 +77,9 @@ export class ProfilePickerMainViewElement extends
+@@ -74,7 +77,10 @@ export class ProfilePickerMainViewElement extends
         * Profiles list supplied by ManageProfilesBrowserProxy.
         */
        profilesList_: {type: Array},
 +      carousel: {type: Boolean, reflect: true},
++      currentProfilePath_: {type: String},
        profilesListLoaded_: {type: Boolean},
 +      activeProfilePath_: {type: String},
        hideAskOnStartup_: {type: Boolean},
        askOnStartup_: {type: Boolean},
        guestModeEnabled_: {type: Boolean},
-@@ -88,8 +93,13 @@ export class ProfilePickerMainViewElement extends
+@@ -88,8 +94,13 @@ export class ProfilePickerMainViewElement extends
      };
    }
  
@@ -7838,7 +8458,33 @@ index 75cc89a693..678a7ad7c8 100644
    protected accessor hideAskOnStartup_: boolean = false;
    protected accessor askOnStartup_: boolean =
        loadTimeData.getBoolean('askOnStartup');
-@@ -206,28 +216,12 @@ export class ProfilePickerMainViewElement extends
+@@ -115,6 +126,12 @@ export class ProfilePickerMainViewElement extends
+       loadTimeData.getBoolean('webuiRoundedIconsEnabled');
+ 
+   private eventTracker_: EventTracker = new EventTracker();
++  protected accessor currentProfilePath_: string =
++      loadTimeData.valueExists('swashCurrentWorkspacePath') ?
++      loadTimeData.getString('swashCurrentWorkspacePath') :
++      '';
++  private documentKeydownListener_ = (event: KeyboardEvent) =>
++      this.onDocumentKeydown_(event);
+ 
+   override connectedCallback() {
+     super.connectedCallback();
+@@ -132,10 +149,12 @@ export class ProfilePickerMainViewElement extends
+           this.maybeUpdateGuestMode_.bind(this));
+     }
+     this.manageProfilesBrowserProxy_.initializeMainView();
++    document.addEventListener('keydown', this.documentKeydownListener_);
+   }
+ 
+   override disconnectedCallback() {
+     super.disconnectedCallback();
++    document.removeEventListener('keydown', this.documentKeydownListener_);
+     if (this.resizeObserver_) {
+       this.resizeObserver_.disconnect();
+     }
+@@ -206,28 +225,12 @@ export class ProfilePickerMainViewElement extends
      this.resizeObserver_.observe(profilesContainer);
    }
  
@@ -7868,13 +8514,17 @@ index 75cc89a693..678a7ad7c8 100644
        if (this.dragDelegate_) {
          this.dragDelegate_.clearListeners();
        }
-@@ -243,6 +237,126 @@ export class ProfilePickerMainViewElement extends
+@@ -243,6 +246,171 @@ export class ProfilePickerMainViewElement extends
    private handleProfilesListChanged_(profilesList: ProfileState[]) {
      this.profilesListLoaded_ = true;
      this.profilesList_ = profilesList;
 +    if (!profilesList.some(
 +            profile => profile.profilePath === this.activeProfilePath_)) {
-+      this.activeProfilePath_ = profilesList[0]?.profilePath ?? null;
++      // Swash: start on the workspace the screen was opened from.
++      const current = profilesList.find(
++          profile => profile.profilePath === this.currentProfilePath_);
++      this.activeProfilePath_ =
++          (current ?? profilesList[0])?.profilePath ?? null;
 +    }
 +  }
 +
@@ -7933,6 +8583,47 @@ index 75cc89a693..678a7ad7c8 100644
 +    const direction = event.key === 'ArrowLeft' ? -1 : 1;
 +    event.preventDefault();
 +    this.stepProfile_(this.matches(':dir(rtl)') ? -direction : direction);
++  }
++
++  /**
++   * Swash: arrow keys move between workspaces and Enter opens the centered
++   * one, even when no workspace card has keyboard focus yet.
++   */
++  private onDocumentKeydown_(event: KeyboardEvent) {
++    if (event.defaultPrevented || !this.carousel || !this.checkVisibility() ||
++        event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) {
++      return;
++    }
++    const editing = event.composedPath().some(
++        target => target instanceof HTMLElement &&
++            (target.isContentEditable ||
++             ['input', 'textarea', 'select', 'cr-input', 'cr-dialog',
++              'cr-action-menu', 'cr-toggle', 'cr-checkbox',
++              'profile-card-menu']
++                 .includes(target.localName)));
++    if (editing) {
++      return;
++    }
++    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
++      this.onCarouselKeydown_(event);
++      return;
++    }
++    if (event.key !== 'Enter' || this.pickerButtonsDisabled_) {
++      return;
++    }
++    let focused: Element|null = document.activeElement;
++    while (focused?.shadowRoot?.activeElement) {
++      focused = focused.shadowRoot.activeElement;
++    }
++    if (focused && focused !== document.body && focused !== this) {
++      return;
++    }
++    const selected = this.shadowRoot.querySelector<ProfileCardElement>(
++        'profile-card[data-position="center"]');
++    if (selected) {
++      event.preventDefault();
++      selected.$.profileCardButton.click();
++    }
 +  }
 +
 +  protected onCarouselWheel_(event: WheelEvent) {
@@ -7995,7 +8686,7 @@ index 75cc89a693..678a7ad7c8 100644
    }
  
    /**
-@@ -291,6 +405,11 @@ export class ProfilePickerMainViewElement extends
+@@ -291,6 +459,11 @@ export class ProfilePickerMainViewElement extends
          profile => profile.profilePath === profilePath);
      assert(index !== -1);
      this.profilesList_.splice(index, 1);
@@ -8007,7 +8698,7 @@ index 75cc89a693..678a7ad7c8 100644
      this.requestUpdate();
    }
  
-@@ -298,14 +417,6 @@ export class ProfilePickerMainViewElement extends
+@@ -298,14 +471,6 @@ export class ProfilePickerMainViewElement extends
      return !isAskOnStartupAllowed() || this.profilesList_.length < 2;
    }
  
@@ -8023,7 +8714,7 @@ index 75cc89a693..678a7ad7c8 100644
      if (!isProfilesReorderingEnabled()) {
        return;
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_shared.css b/chrome/browser/resources/signin/profile_picker/profile_picker_shared.css
-index af83850f2a..52a874f4a5 100644
+index af83850f2a..c2d520a892 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_picker_shared.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_picker_shared.css
 @@ -18,6 +18,14 @@
@@ -8048,11 +8739,11 @@ index af83850f2a..52a874f4a5 100644
 +
 +@media (prefers-color-scheme: dark) {
 +  :host {
-+    --workspace-text: #f2f2f2;
-+    --workspace-muted: #b6b6b6;
-+    --workspace-line: #353535;
-+    --workspace-surface: #191919;
-+    --workspace-hover: #262626;
++    --workspace-text: var(--swash-text, #f2f2f2);
++    --workspace-muted: var(--swash-muted, #b6b6b6);
++    --workspace-line: var(--swash-line, #353535);
++    --workspace-surface: var(--swash-surface, #191919);
++    --workspace-hover: var(--swash-hover, #262626);
 +    --workspace-focus: #a6a6a6;
 +    --workspace-focus-fill: #ddd;
 +    --workspace-focus-text: #181818;
@@ -8324,7 +9015,7 @@ index 662f83e858..274f2e6e71 100644
  // Gets the pref service grayscale theme preference.
  bool CurrentThemeIsGrayscale(const PrefService* pref_service);
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 66af63af26..6841cf16c2 100644
+index 66af63af26..674fb8ea91 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
 @@ -1694,7 +1694,7 @@ void BrowserActions::InitializeChromeMenuActions() {
@@ -8332,7 +9023,7 @@ index 66af63af26..6841cf16c2 100644
            .SetTooltipText(GetCleanTooltipText(
                l10n_util::GetStringUTF16(IDS_BOOKMARK_THIS_TAB)))
 -          .SetImage(ui::ImageModel::FromVectorIcon(omnibox::kStarIcon,
-+          .SetImage(ui::ImageModel::FromVectorIcon(kSwashStarIcon,
++          .SetImage(ui::ImageModel::FromVectorIcon(kSwashBookmarkIcon,
                                                     ui::kColorIcon))
            .SetAccelerator(GetAcceleratorForCommandId(IDC_BOOKMARK_THIS_TAB))
            .Build());
@@ -8363,6 +9054,47 @@ index d2264ce903..01b26f8f94 100644
                                  pref_registration_flags);
  
    registry->RegisterBooleanPref(prefs::kWebAppCreateOnDesktop, true);
+diff --git a/chrome/browser/ui/chrome_pages.cc b/chrome/browser/ui/chrome_pages.cc
+index ce0f03d8c6..de5c215cc9 100644
+--- a/chrome/browser/ui/chrome_pages.cc
++++ b/chrome/browser/ui/chrome_pages.cc
+@@ -199,6 +199,13 @@ void ShowHelpImpl(BrowserWindowInterface* browser,
+                    << static_cast<std::underlying_type<HelpSource>::type>(
+                           source);
+   }
++#if BUILDFLAG(IS_MAC)
++  // Swash: general help lives on the project page.
++  if (source == HelpSource::kKeyboard || source == HelpSource::kMenu ||
++      source == HelpSource::kWebUI) {
++    url = GURL("https://github.com/cantcalc/swash#readme");
++  }
++#endif
+   if (browser) {
+     ShowSingletonTab(browser, url);
+   } else {
+diff --git a/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm b/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
+index 73db64b8e8..93736885e6 100644
+--- a/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
++++ b/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_collection_observer.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/profiles/profile_picker.h"  // nogncheck
+ #include "chrome/browser/ui/ui_features.h"
+ #include "chrome/common/pref_names.h"
+ #include "chrome/grit/generated_resources.h"
+@@ -144,7 +145,9 @@ - (void)deinitialize {
+ }
+ 
+ - (IBAction)switchToProfileFromMenu:(id)sender {
+-  _avatarMenu->SwitchToProfile([sender tag], false);
++  // Swash: switch workspaces the same way the Workspaces screen does.
++  swash_workspace::SwitchFromMenu(
++      _avatarMenu->GetItemAt([sender tag]).profile_path);
+ }
+ 
+ - (IBAction)switchToProfileFromDock:(id)sender {
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
 index 721cb586c2..06f6bc72c4 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
@@ -8454,6 +9186,37 @@ index 721cb586c2..06f6bc72c4 100644
 +  AddNullBrowserColors(provider, key);
 +#endif
  }
+diff --git a/chrome/browser/ui/extensions/extensions_toolbar_view_model.cc b/chrome/browser/ui/extensions/extensions_toolbar_view_model.cc
+index c767aa4c96..84bc931425 100644
+--- a/chrome/browser/ui/extensions/extensions_toolbar_view_model.cc
++++ b/chrome/browser/ui/extensions/extensions_toolbar_view_model.cc
+@@ -9,6 +9,7 @@
+ #include "base/containers/span.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "build/build_config.h"
++#include "chrome/app/vector_icons/vector_icons.h"  // nogncheck
+ #include "chrome/browser/extensions/extension_tab_util.h"
+ #include "chrome/browser/extensions/extension_ui_util.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -171,6 +172,10 @@ bool ExtensionsToolbarViewModel::AreActionsInitialized() {
+ // static
+ const gfx::VectorIcon& ExtensionsToolbarViewModel::GetToolbarButtonIcon(
+     ExtensionsToolbarButtonState state) {
++#if BUILDFLAG(IS_MAC)
++  // Swash uses one extensions glyph whatever the site access state.
++  return kSwashExtensionIcon;
++#else
+   switch (state) {
+     case ExtensionsToolbarButtonState::kDefault:
+       return features::IsRoundedIconsEnabled()
+@@ -185,6 +190,7 @@ const gfx::VectorIcon& ExtensionsToolbarViewModel::GetToolbarButtonIcon(
+                  ? vector_icons::kChromeExtensionCheckIcon
+                  : vector_icons::kExtensionOnOldIcon;
+   }
++#endif
+ }
+ 
+ // static
 diff --git a/chrome/browser/ui/omnibox/omnibox_view.cc b/chrome/browser/ui/omnibox/omnibox_view.cc
 index aa6e268071..3638d3f38b 100644
 --- a/chrome/browser/ui/omnibox/omnibox_view.cc
@@ -8492,7 +9255,7 @@ index aa6e268071..3638d3f38b 100644
  
    gfx::Image favicon;
 diff --git a/chrome/browser/ui/profiles/profile_picker.h b/chrome/browser/ui/profiles/profile_picker.h
-index 0b9bf211c5..7d939024c8 100644
+index 0b9bf211c5..8edfe1e7d0 100644
 --- a/chrome/browser/ui/profiles/profile_picker.h
 +++ b/chrome/browser/ui/profiles/profile_picker.h
 @@ -12,6 +12,7 @@
@@ -8503,7 +9266,7 @@ index 0b9bf211c5..7d939024c8 100644
  #include "build/buildflag.h"
  #include "components/signin/public/base/signin_buildflags.h"
  #include "third_party/skia/include/core/SkColor.h"
-@@ -360,4 +361,22 @@ class ProfilePicker {
+@@ -360,4 +361,26 @@ class ProfilePicker {
    static bool GetOpenCommandLineUrlsInNextProfileOpened();
  };
  
@@ -8522,6 +9285,10 @@ index 0b9bf211c5..7d939024c8 100644
 +    base::OnceCallback<void(BrowserWindowInterface*)> done);
 +void OnWorkspacePicked(BrowserWindowInterface* picked);
 +void ForgetSwitchSource();
++// Switches to the workspace at `path` from the menu bar the way the
++// Workspaces screen does: the active window closes and the target's closed
++// window is restored.
++void SwitchFromMenu(const base::FilePath& path);
 +}  // namespace swash_workspace
 +#endif  // BUILDFLAG(IS_MAC)
 +
@@ -8568,8 +9335,24 @@ index 52d26ae7db..b15dceda5f 100644
  
  }  // namespace
  
+diff --git a/chrome/browser/ui/views/app_menu/action_app_menu_manager.cc b/chrome/browser/ui/views/app_menu/action_app_menu_manager.cc
+index b6678604c1..7cdf806d43 100644
+--- a/chrome/browser/ui/views/app_menu/action_app_menu_manager.cc
++++ b/chrome/browser/ui/views/app_menu/action_app_menu_manager.cc
+@@ -529,7 +529,11 @@ void ActionAppMenuManager::SetTimerForTesting(base::ElapsedTimer timer) {
+ void ActionAppMenuManager::AddBrowserActions(actions::ActionItem* root) {
+   AddNotificationActions(root);
+   AddSearchBarAction(root);
++#if !BUILDFLAG(IS_MAC)
++  // Swash drops the New tab / New window / Incognito button row; the
++  // shortcuts and the File menu cover them.
+   AddBlockHeaderActions(root);
++#endif
+   AddYourChromeActions(root);
+   AddToolsAndActionsActions(root);
+   AddFooterActions(root);
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc b/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
-index 565c1eaec2..9126407b2f 100644
+index 565c1eaec2..0c2d93b9f8 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_page_action_controller.cc
 @@ -5,6 +5,7 @@
@@ -8590,7 +9373,7 @@ index 565c1eaec2..9126407b2f 100644
 -          : features::IsRoundedIconsEnabled()
 -              ? omnibox::kStarIcon
 -              : omnibox::kStarChromeRefreshOldIcon),
-+          starred ? kSwashStarFilledIcon : kSwashStarIcon),
++          starred ? kSwashBookmarkFilledIcon : kSwashBookmarkIcon),
        starred ? page_actions::PageActionColorSource::kCascadingAccent
                : page_actions::PageActionColorSource::kForeground,
        should_animate && features::IsToolbarGlowUpEnabled()
@@ -8824,20 +9607,21 @@ index c79755aa47..6ab67fb873 100644
    Delegate* delegate() const { return delegate_; }
  
 diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
-index e793577883..ba399f4c46 100644
+index e793577883..b62b7d2a39 100644
 --- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
 +++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
-@@ -11,7 +11,9 @@
+@@ -11,7 +11,10 @@
  #include "base/functional/callback_helpers.h"
  #include "base/task/single_thread_task_runner.h"
  #include "base/time/time.h"
 +#include "chrome/app/vector_icons/vector_icons.h"
++#include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/profile.h"
 +#include "chrome/browser/ui/profiles/profile_picker.h"
  #include "chrome/browser/profiles/profile_avatar_icon_util.h"
  #include "chrome/browser/ui/browser_element_identifiers.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-@@ -57,6 +59,9 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
+@@ -57,6 +60,9 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
                                          /*is_source_accelerator=*/false)),
        state_manager_(*this, browser),
        slide_animation_(this) {
@@ -8847,7 +9631,23 @@ index e793577883..ba399f4c46 100644
    state_manager_.InitializeStates();
  #if BUILDFLAG(IS_CHROMEOS)
    // On CrOS this button should only show as badging for Incognito, Guest and
-@@ -117,6 +122,16 @@ void AvatarToolbarButton::UpdateIcon() {
+@@ -101,6 +107,15 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
+ 
+ AvatarToolbarButton::~AvatarToolbarButton() = default;
+ 
++#if BUILDFLAG(IS_MAC)
++// static
++std::u16string AvatarToolbarButton::SwashSwitchWorkspaceText() {
++  return g_browser_process->GetApplicationLocale().starts_with("ko")
++             ? u"워크스페이스 전환"
++             : u"Switch workspace";
++}
++#endif
++
+ void AvatarToolbarButton::UpdateIcon() {
+   // If the widget is not set yet, the button doesn't have access to the theme
+   // provider to set colors. Defer updating until AddedToWidget(). This may get
+@@ -117,6 +132,16 @@ void AvatarToolbarButton::UpdateIcon() {
    auto [icon, icon_type] = state_provider->GetAvatarIcon(
        icon_size, GetForegroundColor(ButtonState::STATE_NORMAL),
        *color_provider);
@@ -8864,7 +9664,34 @@ index e793577883..ba399f4c46 100644
  
    SetImageModel(ButtonState::STATE_NORMAL, icon);
    SetImageModel(ButtonState::STATE_DISABLED,
-@@ -449,6 +464,13 @@ void AvatarToolbarButton::OnThemeChanged() {
+@@ -258,6 +283,11 @@ void AvatarToolbarButton::UpdateText() {
+   AnimateTextChange(state_provider, color_provider);
+ 
+   SetTooltipText(state_provider->GetAvatarTooltipText());
++#if BUILDFLAG(IS_MAC)
++  if (swash_browser_ && swash_browser_->GetProfile()->IsRegularProfile()) {
++    SetTooltipText(SwashSwitchWorkspaceText());
++  }
++#endif
+   UpdateAccessibilityLabel();
+   // Update the layout insets after `SetHighlight()` since
+   // text might be updated by setting the highlight.
+@@ -297,6 +327,14 @@ void AvatarToolbarButton::AnnounceInternal(std::u16string text) {
+ 
+ void AvatarToolbarButton::UpdateAccessibilityLabel() {
+   auto [name, description] = state_manager_.GetAccessibilityLabels(GetText());
++#if BUILDFLAG(IS_MAC)
++  // Swash: the button switches workspaces; keep the workspace name as the
++  // description.
++  if (swash_browser_ && swash_browser_->GetProfile()->IsRegularProfile()) {
++    description = name;
++    name = SwashSwitchWorkspaceText();
++  }
++#endif
+ 
+   GetViewAccessibility().SetName(name);
+   GetViewAccessibility().SetDescription(description);
+@@ -449,6 +487,13 @@ void AvatarToolbarButton::OnThemeChanged() {
  }
  
  void AvatarToolbarButton::ButtonPressed(bool is_source_accelerator) {
@@ -8879,7 +9706,7 @@ index e793577883..ba399f4c46 100644
    // ToolbarController's PopOutHandler), so no token is needed.
    state_manager_.HandleButtonPressed(is_source_accelerator,
 diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
-index 7dca7fe1a1..9b64956393 100644
+index 7dca7fe1a1..b012a3e19e 100644
 --- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
 +++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
 @@ -8,7 +8,9 @@
@@ -8892,7 +9719,17 @@ index 7dca7fe1a1..9b64956393 100644
  #include "chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.h"
  #include "chrome/browser/ui/views/profiles/avatar_toolbar_button_types.h"
  #include "chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.h"
-@@ -136,6 +138,11 @@ class AvatarToolbarButton : public ToolbarButton,
+@@ -86,6 +88,9 @@ class AvatarToolbarButton : public ToolbarButton,
+   void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
+ 
+  private:
++#if BUILDFLAG(IS_MAC)
++  static std::u16string SwashSwitchWorkspaceText();
++#endif
+   // Used by tests to access the private state_manager_ for verification.
+   friend class ::AvatarToolbarButtonTestAccessor;
+   FRIEND_TEST_ALL_PREFIXES(AvatarToolbarButtonTest,
+@@ -136,6 +141,11 @@ class AvatarToolbarButton : public ToolbarButton,
  
    base::OnceCallback<void(std::u16string)> announce_callback_for_testing_;
  
@@ -8949,7 +9786,7 @@ index 5183f3e5af..11825e1722 100644
  
  void ProfilePickerFlowController::OnDeviceSignalsDisclaimerResult(
 diff --git a/chrome/browser/ui/views/profiles/profile_picker_view.cc b/chrome/browser/ui/views/profiles/profile_picker_view.cc
-index 114e8ddad0..27e18912c3 100644
+index 114e8ddad0..60dc10dd05 100644
 --- a/chrome/browser/ui/views/profiles/profile_picker_view.cc
 +++ b/chrome/browser/ui/views/profiles/profile_picker_view.cc
 @@ -89,7 +89,26 @@
@@ -8989,7 +9826,7 @@ index 114e8ddad0..27e18912c3 100644
  }
  
  bool ProfilePickerView::MaybeReopen(ProfilePicker::Params& params) {
-@@ -995,3 +1017,172 @@ BEGIN_METADATA(ProfilePickerView)
+@@ -995,3 +1017,219 @@ BEGIN_METADATA(ProfilePickerView)
  END_METADATA
  
  DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(ProfilePickerView, kViewId);
@@ -9160,8 +9997,141 @@ index 114e8ddad0..27e18912c3 100644
 +  SwitchSource().reset();
 +}
 +
++void SwitchFromMenu(const base::FilePath& path) {
++  BrowserWindowInterface* source = nullptr;
++  ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
++      [&](BrowserWindowInterface* browser) {
++        if (browser->GetType() == BrowserWindowInterface::TYPE_NORMAL &&
++            browser->GetProfile()->IsRegularProfile()) {
++          source = browser;
++          return false;
++        }
++        return true;
++      });
++  if (source) {
++    SwitchSource() = source->GetSessionID();
++  } else {
++    SwitchSource().reset();
++  }
++  g_browser_process->profile_manager()->LoadProfileByPath(
++      path, /*incognito=*/false, base::BindOnce([](Profile* profile) {
++        if (!profile) {
++          ForgetSwitchSource();
++          return;
++        }
++        MaybeRestoreClosedWindow(
++            profile,
++            base::BindOnce(
++                [](Profile* profile, BrowserWindowInterface* restored) {
++                  auto picked =
++                      base::BindOnce([](BrowserWindowInterface* browser) {
++                        if (browser) {
++                          OnWorkspacePicked(browser);
++                        } else {
++                          ForgetSwitchSource();
++                        }
++                      });
++                  if (restored) {
++                    std::move(picked).Run(restored);
++                    return;
++                  }
++                  profiles::OpenBrowserWindowForProfile(
++                      std::move(picked), /*always_create=*/false,
++                      /*is_new_profile=*/false,
++                      /*open_command_line_urls=*/false, profile);
++                },
++                profile));
++      }));
++}
++
 +}  // namespace swash_workspace
 +#endif  // BUILDFLAG(IS_MAC)
+diff --git a/chrome/browser/ui/views/profiles/profile_picker_widget.cc b/chrome/browser/ui/views/profiles/profile_picker_widget.cc
+index bf31502de4..b03cfe391f 100644
+--- a/chrome/browser/ui/views/profiles/profile_picker_widget.cc
++++ b/chrome/browser/ui/views/profiles/profile_picker_widget.cc
+@@ -15,6 +15,10 @@
+ #include "chrome/browser/shell_integration_linux.h"
+ #endif
+ 
++#if BUILDFLAG(IS_MAC)
++#include "chrome/browser/profiles/profile_manager.h"  // nogncheck
++#endif
++
+ ProfilePickerWidget::ProfilePickerWidget(ProfilePickerView* profile_picker_view)
+     : profile_picker_view_(profile_picker_view) {
+   views::Widget::InitParams params(
+@@ -30,6 +34,14 @@ ProfilePickerWidget::ProfilePickerWidget(ProfilePickerView* profile_picker_view)
+   content::WebContents* contents = profile_picker_view_->GetPickerContents();
+   if (contents) {
+     profile_ = Profile::FromBrowserContext(contents->GetBrowserContext());
++#if BUILDFLAG(IS_MAC)
++    // Swash: use the colors of the workspace the screen was opened from.
++    Profile* workspace = ProfileManager::GetLastUsedProfileIfLoaded();
++    if (workspace && workspace->IsRegularProfile()) {
++      profile_ = workspace;
++      profile_observation_.Observe(profile_);
++    }
++#endif
+     auto* theme_service = ThemeServiceFactory::GetForProfile(profile_);
+     if (theme_service) {
+       theme_observation_.Observe(theme_service);
+@@ -39,6 +51,14 @@ ProfilePickerWidget::ProfilePickerWidget(ProfilePickerView* profile_picker_view)
+ 
+ ProfilePickerWidget::~ProfilePickerWidget() = default;
+ 
++void ProfilePickerWidget::OnProfileWillBeDestroyed(Profile* profile) {
++  // The workspace whose colors are used can close while the screen is open.
++  theme_observation_.Reset();
++  profile_observation_.Reset();
++  profile_ = nullptr;
++  ThemeChanged();
++}
++
+ void ProfilePickerWidget::OnThemeChanged() {
+   ThemeChanged();
+ }
+diff --git a/chrome/browser/ui/views/profiles/profile_picker_widget.h b/chrome/browser/ui/views/profiles/profile_picker_widget.h
+index 4fcc3d7668..ae4e2b1fda 100644
+--- a/chrome/browser/ui/views/profiles/profile_picker_widget.h
++++ b/chrome/browser/ui/views/profiles/profile_picker_widget.h
+@@ -7,6 +7,7 @@
+ 
+ #include "base/memory/raw_ptr.h"
+ #include "base/scoped_observation.h"
++#include "chrome/browser/profiles/profile_observer.h"
+ #include "chrome/browser/themes/theme_service_observer.h"
+ #include "ui/views/widget/widget.h"
+ 
+@@ -14,7 +15,9 @@ class ProfilePickerView;
+ class ThemeService;
+ class Profile;
+ 
+-class ProfilePickerWidget : public views::Widget, public ThemeServiceObserver {
++class ProfilePickerWidget : public views::Widget,
++                            public ThemeServiceObserver,
++                            public ProfileObserver {
+  public:
+   explicit ProfilePickerWidget(ProfilePickerView* profile_picker_view);
+   ProfilePickerWidget(const ProfilePickerWidget&) = delete;
+@@ -24,6 +27,9 @@ class ProfilePickerWidget : public views::Widget, public ThemeServiceObserver {
+   // ThemeServiceObserver:
+   void OnThemeChanged() override;
+ 
++  // ProfileObserver:
++  void OnProfileWillBeDestroyed(Profile* profile) override;
++
+   // views::Widget:
+   ui::ColorProviderKey GetColorProviderKey() const override;
+ 
+@@ -32,6 +38,7 @@ class ProfilePickerWidget : public views::Widget, public ThemeServiceObserver {
+   raw_ptr<Profile> profile_ = nullptr;
+   base::ScopedObservation<ThemeService, ThemeServiceObserver>
+       theme_observation_{this};
++  base::ScopedObservation<Profile, ProfileObserver> profile_observation_{this};
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_PROFILES_PROFILE_PICKER_WIDGET_H_
 diff --git a/chrome/browser/ui/views/tabs/common/BUILD.gn b/chrome/browser/ui/views/tabs/common/BUILD.gn
 index 29f96c03ef..31d0fee2ae 100644
 --- a/chrome/browser/ui/views/tabs/common/BUILD.gn
@@ -9386,6 +10356,52 @@ index 18323408ab..7b0684fc58 100644
    bounds_animator_.AnimateViewTo(view, target, std::move(delegate));
  }
  
+diff --git a/chrome/browser/ui/views/toolbar/back_forward_button.cc b/chrome/browser/ui/views/toolbar/back_forward_button.cc
+index a0e233868b..923910a1cd 100644
+--- a/chrome/browser/ui/views/toolbar/back_forward_button.cc
++++ b/chrome/browser/ui/views/toolbar/back_forward_button.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/metrics/user_metrics.h"
+ #include "base/time/time.h"
++#include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/chained_back_navigation_tracker.h"
+ #include "chrome/browser/preloading/chrome_preloading.h"
+@@ -46,12 +47,16 @@ BackForwardButton::BackForwardButton(Direction direction,
+   SetTriggerableEventFlags(ui::EF_LEFT_MOUSE_BUTTON |
+                            ui::EF_MIDDLE_MOUSE_BUTTON);
+   if (direction == Direction::kBack) {
++#if BUILDFLAG(IS_MAC)
++    SetVectorIcons(kSwashBackIcon, kSwashBackIcon);
++#else
+     SetVectorIcons(features::IsRoundedIconsEnabled()
+                        ? vector_icons::kArrowBackIcon
+                        : vector_icons::kBackArrowChromeRefreshOldIcon,
+                    features::IsRoundedIconsEnabled()
+                        ? vector_icons::kArrowBackIcon
+                        : kBackArrowTouchOldIcon);
++#endif
+     SetTooltipText(l10n_util::GetStringUTF16(IDS_TOOLTIP_BACK));
+     GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ACCNAME_BACK));
+     GetViewAccessibility().SetDescription(
+@@ -60,12 +65,16 @@ BackForwardButton::BackForwardButton(Direction direction,
+     SetProperty(views::kElementIdentifierKey, kToolbarBackButtonElementId);
+     set_menu_identifier(kToolbarBackButtonMenuElementId);
+   } else {
++#if BUILDFLAG(IS_MAC)
++    SetVectorIcons(kSwashForwardIcon, kSwashForwardIcon);
++#else
+     SetVectorIcons(features::IsRoundedIconsEnabled()
+                        ? vector_icons::kArrowForwardIcon
+                        : vector_icons::kForwardArrowChromeRefreshOldIcon,
+                    features::IsRoundedIconsEnabled()
+                        ? vector_icons::kArrowForwardIcon
+                        : kForwardArrowTouchOldIcon);
++#endif
+     SetTooltipText(l10n_util::GetStringUTF16(IDS_TOOLTIP_FORWARD));
+     GetViewAccessibility().SetName(
+         l10n_util::GetStringUTF16(IDS_ACCNAME_FORWARD));
 diff --git a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc b/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
 index e0a1557cae..9c93324074 100644
 --- a/chrome/browser/ui/views/toolbar/browser_app_menu_button.cc
@@ -9412,6 +10428,103 @@ index e0a1557cae..9c93324074 100644
    const int icon_size = GetIconSize();
  
    for (auto state : kButtonStates) {
+diff --git a/chrome/browser/ui/views/toolbar/home_button.cc b/chrome/browser/ui/views/toolbar/home_button.cc
+index ec1753373c..ba2d6a82b9 100644
+--- a/chrome/browser/ui/views/toolbar/home_button.cc
++++ b/chrome/browser/ui/views/toolbar/home_button.cc
+@@ -13,6 +13,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/actions/chrome_action_id.h"
+@@ -152,11 +153,15 @@ HomeButton::HomeButton(BrowserWindowInterface* browser_window_interface,
+   SetProperty(views::kElementIdentifierKey, kToolbarHomeButtonElementId);
+   SetTriggerableEventFlags(ui::EF_LEFT_MOUSE_BUTTON |
+                            ui::EF_MIDDLE_MOUSE_BUTTON);
++#if BUILDFLAG(IS_MAC)
++  SetVectorIcons(kSwashHomeIcon, kSwashHomeIcon);
++#else
+   SetVectorIcons(features::IsRoundedIconsEnabled()
+                      ? kHomeIcon
+                      : kNavigateHomeChromeRefreshOldIcon,
+                  features::IsRoundedIconsEnabled() ? kHomeIcon
+                                                    : kNavigateHomeTouchOldIcon);
++#endif
+   SetTooltipText(l10n_util::GetStringUTF16(IDS_TOOLTIP_HOME));
+   GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ACCNAME_HOME));
+   SetID(VIEW_ID_HOME_BUTTON);
+diff --git a/chrome/browser/ui/views/toolbar/reload_button.cc b/chrome/browser/ui/views/toolbar/reload_button.cc
+index c7476a8018..e968cc9692 100644
+--- a/chrome/browser/ui/views/toolbar/reload_button.cc
++++ b/chrome/browser/ui/views/toolbar/reload_button.cc
+@@ -65,6 +65,12 @@ ReloadButton::ReloadButton(Profile* profile,
+       metrics_recorder_(
+           profile ? std::make_unique<WaapUIMetricsRecorder>(profile) : nullptr),
+       command_updater_(command_updater),
++#if BUILDFLAG(IS_MAC)
++      reload_icon_(kSwashReloadIcon),
++      reload_touch_icon_(kSwashReloadIcon),
++      stop_icon_(kSwashStopIcon),
++      stop_touch_icon_(kSwashStopIcon),
++#else
+       reload_icon_(features::IsRoundedIconsEnabled()
+                        ? vector_icons::kRefreshIcon
+                        : vector_icons::kReloadChromeRefreshOldIcon),
+@@ -77,6 +83,7 @@ ReloadButton::ReloadButton(Profile* profile,
+       stop_touch_icon_(features::IsRoundedIconsEnabled()
+                            ? kCloseIcon
+                            : kNavigateStopTouchOldIcon),
++#endif
+       double_click_timer_delay_(views::GetDoubleClickInterval()),
+       mode_switch_timer_delay_(base::Milliseconds(1350)),
+       metrics_dispatcher_(metrics_dispatcher) {
+diff --git a/chrome/browser/ui/views/toolbar/split_tabs_button.cc b/chrome/browser/ui/views/toolbar/split_tabs_button.cc
+index 5a3641ba5d..38c9b27a13 100644
+--- a/chrome/browser/ui/views/toolbar/split_tabs_button.cc
++++ b/chrome/browser/ui/views/toolbar/split_tabs_button.cc
+@@ -11,6 +11,7 @@
+ #include "base/check_op.h"
+ #include "base/containers/fixed_flat_map.h"
+ #include "base/i18n/rtl.h"
++#include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/actions/chrome_action_id.h"
+@@ -227,14 +228,31 @@ void SplitTabsToolbarButton::UpdateButtonIcon() {
+             {split_tabs::SplitTabActiveLocation::kTop, &kSplitSceneUpIcon},
+             {split_tabs::SplitTabActiveLocation::kBottom, &kSplitSceneDownIcon},
+         });
++#if BUILDFLAG(IS_MAC)
++    constexpr auto kSwashIcons = base::MakeFixedFlatMap<
++        split_tabs::SplitTabActiveLocation, const gfx::VectorIcon*>({
++        {split_tabs::SplitTabActiveLocation::kStart, &kSwashSplitLeftIcon},
++        {split_tabs::SplitTabActiveLocation::kEnd, &kSwashSplitRightIcon},
++        {split_tabs::SplitTabActiveLocation::kTop, &kSwashSplitUpIcon},
++        {split_tabs::SplitTabActiveLocation::kBottom, &kSwashSplitDownIcon},
++    });
++    SetVectorIcon(*kSwashIcons.at(location));
++    (void)kOldIcons;
++    (void)kRoundedIcons;
++#else
+     if (features::IsRoundedIconsEnabled()) {
+       SetVectorIcon(*kRoundedIcons.at(location));
+     } else {
+       SetVectorIcon(*kOldIcons.at(location));
+     }
++#endif
+   } else {
++#if BUILDFLAG(IS_MAC)
++    SetVectorIcon(kSwashSplitIcon);
++#else
+     SetVectorIcon(features::IsRoundedIconsEnabled() ? kSplitSceneIcon
+                                                     : kSplitSceneOldIcon);
++#endif
+   }
+ }
+ 
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 index 92f0a46aa4..4cb0f513e9 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
@@ -11276,10 +12389,23 @@ index bc57c44dbd..604bba46b2 100644
        IDS_PROFILE_PICKER_PROFILE_CARD_LABEL, local_profile_name);
    if (entry->GetIsManaged() == signin::Tribool::kTrue) {
 diff --git a/chrome/browser/ui/webui/signin/profile_picker_ui.cc b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
-index cc442b7e0e..c97c486307 100644
+index cc442b7e0e..28b4ee064d 100644
 --- a/chrome/browser/ui/webui/signin/profile_picker_ui.cc
 +++ b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
-@@ -121,6 +121,8 @@ void AddStrings(content::WebUIDataSource* html_source,
+@@ -17,10 +17,12 @@
+ #include "chrome/browser/policy/chrome_browser_policy_connector.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/profiles/profile_avatar_icon_util.h"
++#include "chrome/browser/profiles/profile_manager.h"
+ #include "chrome/browser/profiles/profiles_state.h"
+ #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
+ #include "chrome/browser/signin/account_consistency_mode_manager.h"
+ #include "chrome/browser/signin/signin_util.h"
++#include "chrome/browser/themes/theme_service_utils.h"
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/managed_ui.h"
+ #include "chrome/browser/ui/profiles/profile_picker.h"
+@@ -121,6 +123,8 @@ void AddStrings(content::WebUIDataSource* html_source,
                  bool is_first_run_desktop_refresh_enabled) {
    constexpr webui::LocalizedString kLocalizedStrings[] = {
        {"addSpaceButton", IDS_PROFILE_PICKER_ADD_SPACE_BUTTON},
@@ -11288,7 +12414,7 @@ index cc442b7e0e..c97c486307 100644
        {"askOnStartupText", IDS_PROFILE_PICKER_ASK_ON_STARTUP},
        {"openAllProfilesButtonText",
         IDS_PROFILE_PICKER_OPEN_ALL_PROFILES_BUTTON},
-@@ -128,7 +130,10 @@ void AddStrings(content::WebUIDataSource* html_source,
+@@ -128,7 +132,10 @@ void AddStrings(content::WebUIDataSource* html_source,
        {"controlledSettingPolicy", IDS_MANAGED},
        {"needsSigninPrompt",
         IDS_PROFILE_PICKER_PROFILE_CARD_NEEDS_SIGNIN_PROMPT},
@@ -11300,7 +12426,7 @@ index cc442b7e0e..c97c486307 100644
        {"menu", IDS_MENU},
        {"cancel", IDS_CANCEL},
        {"profileMenuName", IDS_SETTINGS_MORE_ACTIONS},
-@@ -137,10 +142,8 @@ void AddStrings(content::WebUIDataSource* html_source,
+@@ -137,10 +144,8 @@ void AddStrings(content::WebUIDataSource* html_source,
        {"profileMenuRemoveText", IDS_PROFILE_PICKER_PROFILE_MENU_REMOVE_TEXT},
        {"profileMenuCustomizeText",
         IDS_PROFILE_PICKER_PROFILE_MENU_CUSTOMIZE_TEXT},
@@ -11313,7 +12439,7 @@ index cc442b7e0e..c97c486307 100644
        {"removeWarningLocalProfileTitle",
         IDS_PROFILE_PICKER_REMOVE_WARNING_LOCAL_PROFILE_TITLE},
        {"removeWarningSignedInProfileTitle",
-@@ -253,6 +256,7 @@ void AddResourcePaths(content::WebUIDataSource* html_source,
+@@ -253,6 +258,7 @@ void AddResourcePaths(content::WebUIDataSource* html_source,
                        bool is_glic_version) {
    const webui::ResourcePath kResourcePaths[] = {
        {"left_banner.svg", IDR_SIGNIN_IMAGES_SHARED_LEFT_BANNER_SVG},
@@ -11321,6 +12447,36 @@ index cc442b7e0e..c97c486307 100644
        {"left_banner_dark.svg", IDR_SIGNIN_IMAGES_SHARED_LEFT_BANNER_DARK_SVG},
        {"right_banner.svg", IDR_SIGNIN_IMAGES_SHARED_RIGHT_BANNER_SVG},
        {"right_banner_dark.svg", IDR_SIGNIN_IMAGES_SHARED_RIGHT_BANNER_DARK_SVG},
+@@ -298,6 +304,29 @@ ProfilePickerUI::ProfilePickerUI(content::WebUI* web_ui)
+       content::WebUIDataSource::CreateAndAdd(
+           profile, chrome::kChromeUIProfilePickerHost);
+ 
++#if BUILDFLAG(IS_MAC)
++  // Swash: the Workspaces screen follows the design theme of the workspace it
++  // was opened from (the last used one).
++  Profile* workspace = ProfileManager::GetLastUsedProfileIfLoaded();
++  const bool has_workspace = workspace && workspace->IsRegularProfile();
++  html_source->AddString(
++      "swashTheme", has_workspace
++                        ? std::string(null_appearance::GetTheme(workspace))
++                        : std::string());
++  html_source->AddString(
++      "swashGradient", has_workspace
++                           ? null_appearance::GetHomeGradientCss(workspace)
++                           : std::string());
++  html_source->AddString(
++      "swashCurrentWorkspacePath",
++      has_workspace ? workspace->GetPath().AsUTF8Unsafe() : std::string());
++#endif
++  html_source->AddString(
++      "swashCurrentWorkspace",
++      g_browser_process->GetApplicationLocale().starts_with("ko")
++          ? u"현재"
++          : u"Current");
++
+   // `content::WebContents::GetVisibleURL()` is used here because a
+   // WebUIController is created before the navigation commits.
+   bool is_glic_version = web_ui->GetWebContents()->GetVisibleURL().query() ==
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc b/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc
 index 05b770a04f..bfb5a51da7 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc
@@ -11337,6 +12493,42 @@ index 05b770a04f..bfb5a51da7 100644
  IN_PROC_BROWSER_TEST_P(TabSearchPageHandlerTest,
                         NewTabPageFaviconUrlPopulated) {
    chrome::AddTabAt(browser1(), GURL(chrome::kChromeUINewTabURL), 0, true);
+diff --git a/chrome/browser/ui/webui/theme_source.cc b/chrome/browser/ui/webui/theme_source.cc
+index 4cdcbbd47f..67164a0e7d 100644
+--- a/chrome/browser/ui/webui/theme_source.cc
++++ b/chrome/browser/ui/webui/theme_source.cc
+@@ -24,6 +24,7 @@
+ #include "chrome/browser/themes/theme_properties.h"       // nogncheck
+ #include "chrome/browser/themes/theme_service.h"          // nogncheck
+ #include "chrome/browser/themes/theme_service_factory.h"  // nogncheck
++#include "chrome/browser/themes/theme_service_utils.h"    // nogncheck
+ #endif
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
+@@ -540,6 +541,23 @@ void ThemeSource::SendColorsCss(
+     return;
+   }
+ 
++#if BUILDFLAG(IS_MAC)
++  // Swash: pages such as history, downloads and bookmarks use the custom
++  // gradient theme as their page background.
++  if (Profile* profile = GetProfileForRequest(wc_getter)) {
++    Profile* original_profile = profile->GetOriginalProfile();
++    if (null_appearance::GetTheme(original_profile) == "custom") {
++      const std::string gradient =
++          null_appearance::GetHomeGradientCss(original_profile);
++      if (!gradient.empty()) {
++        css_content->append(":root,:host{--swash-page-background:");
++        css_content->append(gradient);
++        css_content->append(";}");
++      }
++    }
++  }
++#endif
++
+   std::move(callback).Run(
+       base::MakeRefCounted<base::RefCountedString>(std::move(*css_content)));
+ 
 diff --git a/chrome/common/pref_names.h b/chrome/common/pref_names.h
 index 0aa7b40153..b07f2d9db6 100644
 --- a/chrome/common/pref_names.h
@@ -12427,6 +13619,86 @@ index 5c5b1441bc..b4bee4abb1 100644
    {
      base::AutoLock lock_scope(*locale_resources_data_lock_);
      // Overriding locale strings isn't supported if the first string resource
+diff --git a/ui/color/mac/native_color_mixers_mac.mm b/ui/color/mac/native_color_mixers_mac.mm
+index 6465ac5be1..094219b0ba 100644
+--- a/ui/color/mac/native_color_mixers_mac.mm
++++ b/ui/color/mac/native_color_mixers_mac.mm
+@@ -134,9 +134,8 @@ void AddNativeUiColorMixer(ColorProvider* provider,
+     mixer[kColorTableBackgroundAlternate] = {
+         NSSystemColorToSkColor(NSColor.alternatingContentBackgroundColors[1])};
+     if (!key.user_color.has_value()) {
+-      mixer[kColorSysStateFocusRing] = PickGoogleColor(
+-          NSSystemColorToSkColor(NSColor.keyboardFocusIndicatorColor),
+-          kColorSysBase, color_utils::kMinimumVisibleContrastRatio);
++      // Swash: keep the focus ring on the monochrome palette instead of the
++      // macOS accent color.
+ 
+       const SkColor system_highlight_color =
+           NSSystemColorToSkColor(NSColor.selectedTextBackgroundColor);
+diff --git a/ui/color/ref_color_mixer.cc b/ui/color/ref_color_mixer.cc
+index c94d55ee63..2423eeae5f 100644
+--- a/ui/color/ref_color_mixer.cc
++++ b/ui/color/ref_color_mixer.cc
+@@ -8,6 +8,7 @@
+ 
+ #include "base/feature_list.h"
+ #include "base/logging.h"
++#include "build/build_config.h"
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "ui/base/ui_base_features.h"
+ #include "ui/color/color_id.h"
+@@ -27,6 +28,41 @@ namespace ui {
+ void AddBaselinePalette(ColorProvider* provider,
+                         ColorProviderKey::ColorMode color_mode) {
+   ColorMixer& mixer = provider->AddMixer();
++#if BUILDFLAG(IS_MAC)
++  // Swash: monochrome accent instead of the Chromium baseline blue.
++  mixer[kColorRefPrimary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
++  mixer[kColorRefPrimary10] = {SkColorSetRGB(0x1B, 0x1B, 0x1C)};
++  mixer[kColorRefPrimary20] = {SkColorSetRGB(0x2F, 0x30, 0x30)};
++  mixer[kColorRefPrimary25] = {SkColorSetRGB(0x3A, 0x3B, 0x3C)};
++  mixer[kColorRefPrimary30] = {SkColorSetRGB(0x45, 0x46, 0x47)};
++  mixer[kColorRefPrimary40] = {SkColorSetRGB(0x5D, 0x5E, 0x5F)};
++  mixer[kColorRefPrimary50] = {SkColorSetRGB(0x76, 0x77, 0x78)};
++  mixer[kColorRefPrimary60] = {SkColorSetRGB(0x90, 0x91, 0x92)};
++  mixer[kColorRefPrimary70] = {SkColorSetRGB(0xAB, 0xAB, 0xAC)};
++  mixer[kColorRefPrimary80] = {SkColorSetRGB(0xC7, 0xC7, 0xC8)};
++  mixer[kColorRefPrimary90] = {SkColorSetRGB(0xE3, 0xE3, 0xE4)};
++  mixer[kColorRefPrimary95] = {SkColorSetRGB(0xF1, 0xF1, 0xF2)};
++  mixer[kColorRefPrimary99] = {SkColorSetRGB(0xFC, 0xFC, 0xFD)};
++  mixer[kColorRefPrimary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++
++  mixer[kColorRefSecondary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
++  mixer[kColorRefSecondary10] = {SkColorSetRGB(0x1B, 0x1B, 0x1C)};
++  mixer[kColorRefSecondary12] = {SkColorSetRGB(0x24, 0x25, 0x25)};
++  mixer[kColorRefSecondary15] = {SkColorSetRGB(0x2A, 0x2B, 0x2B)};
++  mixer[kColorRefSecondary20] = {SkColorSetRGB(0x2F, 0x30, 0x30)};
++  mixer[kColorRefSecondary25] = {SkColorSetRGB(0x3A, 0x3B, 0x3C)};
++  mixer[kColorRefSecondary30] = {SkColorSetRGB(0x45, 0x46, 0x47)};
++  mixer[kColorRefSecondary35] = {SkColorSetRGB(0x51, 0x52, 0x53)};
++  mixer[kColorRefSecondary40] = {SkColorSetRGB(0x5D, 0x5E, 0x5F)};
++  mixer[kColorRefSecondary50] = {SkColorSetRGB(0x76, 0x77, 0x78)};
++  mixer[kColorRefSecondary60] = {SkColorSetRGB(0x90, 0x91, 0x92)};
++  mixer[kColorRefSecondary70] = {SkColorSetRGB(0xAB, 0xAB, 0xAC)};
++  mixer[kColorRefSecondary80] = {SkColorSetRGB(0xC7, 0xC7, 0xC8)};
++  mixer[kColorRefSecondary90] = {SkColorSetRGB(0xE3, 0xE3, 0xE4)};
++  mixer[kColorRefSecondary95] = {SkColorSetRGB(0xF1, 0xF1, 0xF2)};
++  mixer[kColorRefSecondary99] = {SkColorSetRGB(0xFC, 0xFC, 0xFD)};
++  mixer[kColorRefSecondary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
++#else
+   mixer[kColorRefPrimary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
+   mixer[kColorRefPrimary10] = {SkColorSetRGB(0x04, 0x1E, 0x49)};
+   mixer[kColorRefPrimary20] = {SkColorSetRGB(0x06, 0x2E, 0x6F)};
+@@ -60,6 +96,9 @@ void AddBaselinePalette(ColorProvider* provider,
+   mixer[kColorRefSecondary99] = {SkColorSetRGB(0xF7, 0xFC, 0xFF)};
+   mixer[kColorRefSecondary100] = {SkColorSetRGB(0xFF, 0xFF, 0xFF)};
+ 
++  
++#endif
++
+   mixer[kColorRefTertiary0] = {SkColorSetRGB(0x00, 0x00, 0x00)};
+   mixer[kColorRefTertiary10] = {SkColorSetRGB(0x07, 0x27, 0x11)};
+   mixer[kColorRefTertiary20] = {SkColorSetRGB(0x0A, 0x38, 0x18)};
 diff --git a/ui/message_center/vector_icons/chrome_product.icon b/ui/message_center/vector_icons/chrome_product.icon
 index bf0481342d..8a6d2cc0bb 100644
 --- a/ui/message_center/vector_icons/chrome_product.icon
