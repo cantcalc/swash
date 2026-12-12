@@ -4,3 +4,4 @@ is_debug = false
 is_component_build = false
 symbol_level = 0
 generate_about_credits = true
+dcheck_always_on = false
