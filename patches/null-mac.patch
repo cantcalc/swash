@@ -5462,6 +5462,70 @@ index dbd3336c4d..05e15da9ca 100644
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
  #if BUILDFLAG(IS_ANDROID)
    registry->RegisterStringPref(
+diff --git a/chrome/browser/profiles/profile_attributes_entry.cc b/chrome/browser/profiles/profile_attributes_entry.cc
+index 687bbe669b..68b8a1f540 100644
+--- a/chrome/browser/profiles/profile_attributes_entry.cc
++++ b/chrome/browser/profiles/profile_attributes_entry.cc
+@@ -674,6 +674,29 @@ void ProfileAttributesEntry::SetLocalProfileName(const std::u16string& name,
+     profile_attributes_storage_->NotifyIfProfileNamesHaveChanged();
+ }
+ 
++std::string ProfileAttributesEntry::GetSwashEmoji() const {
++  return GetString("swash_emoji");
++}
++
++std::string ProfileAttributesEntry::GetSwashAvatarColor() const {
++  return GetString("swash_avatar_color");
++}
++
++std::string ProfileAttributesEntry::GetSwashAvatarImage() const {
++  return GetString("swash_avatar_image");
++}
++
++void ProfileAttributesEntry::SetSwashAvatar(const std::string& color,
++                                            const std::string& emoji,
++                                            const std::string& image_data_url) {
++  bool changed = SetString("swash_avatar_color", color);
++  changed |= SetString("swash_emoji", emoji);
++  changed |= SetString("swash_avatar_image", image_data_url);
++  if (changed) {
++    profile_attributes_storage_->NotifyOnProfileAvatarChanged(profile_path_);
++  }
++}
++
+ void ProfileAttributesEntry::SetEnterpriseProfileLabel(
+     const std::u16string& label) {
+   SetString16(kEnterpriseLabelKey, label);
+diff --git a/chrome/browser/profiles/profile_attributes_entry.h b/chrome/browser/profiles/profile_attributes_entry.h
+index c260d92ba4..92beaf332a 100644
+--- a/chrome/browser/profiles/profile_attributes_entry.h
++++ b/chrome/browser/profiles/profile_attributes_entry.h
+@@ -111,6 +111,15 @@ class ProfileAttributesEntry {
+   // Gets the local profile name.
+   std::u16string GetLocalProfileName() const;
+ 
++  // Swash: a workspace's custom avatar. It is either an uploaded image (kept
++  // in the profile directory), or a solid color with optional emoji / short
++  // text, or an emoji alone. All empty means the default avatar.
++  std::string GetSwashEmoji() const;
++  // "#rrggbb", or empty.
++  std::string GetSwashAvatarColor() const;
++  // Uploaded image as a small "data:image/jpeg;base64,..." URL, or empty.
++  std::string GetSwashAvatarImage() const;
++
+   // Get the profile label set for a managed profile. This is used instead of
+   // the local profile name if present.
+   std::u16string GetEnterpriseProfileLabel() const;
+@@ -246,6 +255,9 @@ class ProfileAttributesEntry {
+   // |is_using_default| should be set to false for non default profile names.
+   void SetLocalProfileName(const std::u16string& name, bool is_default_name);
+   void SetEnterpriseProfileLabel(const std::u16string& name);
++  void SetSwashAvatar(const std::string& color,
++                      const std::string& emoji,
++                      const std::string& image_data_url);
+   void SetShortcutName(const std::u16string& name);
+   void SetActiveTimeToNow();
+   // Only ephemeral profiles can be set as omitted.
 diff --git a/chrome/browser/resources/bookmarks/bookmarks.html b/chrome/browser/resources/bookmarks/bookmarks.html
 index 751a85a5cb..263d29bbcf 100644
 --- a/chrome/browser/resources/bookmarks/bookmarks.html
@@ -7118,11 +7182,89 @@ index 5b0ea40262..fe29083867 100644
          <div id="avatarContainer">
            <img id="avatar" alt="" src="${this.pictureUrl_}">
            ${!this.isLocalProfileCreation_ ? html`
+diff --git a/chrome/browser/resources/signin/profile_picker/manage_profiles_browser_proxy.ts b/chrome/browser/resources/signin/profile_picker/manage_profiles_browser_proxy.ts
+index 660b51a033..dc027d15e5 100644
+--- a/chrome/browser/resources/signin/profile_picker/manage_profiles_browser_proxy.ts
++++ b/chrome/browser/resources/signin/profile_picker/manage_profiles_browser_proxy.ts
+@@ -16,6 +16,12 @@ export interface ProfileState {
+   gaiaName: string;
+   userName: string;
+   avatarIcon: string;
++  // Swash: emoji or short text shown instead of the avatar image.
++  avatarEmoji: string;
++  // Swash: '#rrggbb' solid color, or empty.
++  avatarColor: string;
++  // Swash: uploaded image as a JPEG data URL, or empty.
++  avatarImage: string;
+   // Contains the aria label of the profile card button.
+   profileCardButtonLabel: string;
+   // Empty if no badge should be set.
+@@ -138,6 +144,15 @@ export interface ManageProfilesBrowserProxy {
+    */
+   setProfileName(profilePath: string, profileName: string): void;
+ 
++  /**
++   * Swash: sets a solid color and/or emoji avatar. Both empty restores the
++   * default avatar. Removes any uploaded image.
++   */
++  setSwashProfileAvatar(profilePath: string, color: string, emoji: string): void;
++
++  /** Swash: sets an uploaded image (JPEG data URL) as the avatar. */
++  setSwashProfileImage(profilePath: string, jpegDataUrl: string): void;
++
+   /** Records impression of a sign-in promo to metrics. */
+   recordSignInPromoImpression(): void;
+ 
+@@ -236,6 +251,14 @@ export class ManageProfilesBrowserProxyImpl {
+     chrome.send('setProfileName', [profilePath, profileName]);
+   }
+ 
++  setSwashProfileAvatar(profilePath: string, color: string, emoji: string) {
++    chrome.send('setSwashProfileAvatar', [profilePath, color, emoji]);
++  }
++
++  setSwashProfileImage(profilePath: string, jpegDataUrl: string) {
++    chrome.send('setSwashProfileImage', [profilePath, jpegDataUrl]);
++  }
++
+   recordSignInPromoImpression() {
+     chrome.send('recordSignInPromoImpression');
+   }
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.css b/chrome/browser/resources/signin/profile_picker/profile_card.css
-index c8cfc59789..c6fa717c0a 100644
+index c8cfc59789..d5a4cc721e 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.css
-@@ -82,35 +82,22 @@ div.profile-card-info {
+@@ -35,6 +35,29 @@ cr-button {
+   left: 0;
+ }
+ 
++.swash-image-avatar {
++  background: var(--workspace-hover, rgba(128, 128, 128, 0.18));
++  object-fit: cover;
++}
++
++.swash-emoji-avatar {
++  align-items: center;
++  background: var(--workspace-hover, rgba(128, 128, 128, 0.18));
++  color: var(--workspace-text, currentColor);
++  display: flex;
++  font-size: calc(var(--profile-card-avatar-icon-size) * 0.5);
++  justify-content: center;
++  line-height: 1;
++  overflow: hidden;
++  user-select: none;
++  white-space: nowrap;
++}
++
++.swash-initial {
++  font-size: calc(var(--profile-card-avatar-icon-size) * 0.42);
++  font-weight: 600;
++}
++
+ #avatarContainer {
+   height: var(--profile-card-avatar-icon-size);
+   position: relative;
+@@ -82,35 +105,22 @@ div.profile-card-info {
    font-weight: normal;
  }
  
@@ -7171,7 +7313,7 @@ index c8cfc59789..c6fa717c0a 100644
  }
  
  cr-tooltip {
-@@ -131,8 +118,84 @@ cr-tooltip {
+@@ -131,8 +141,84 @@ cr-tooltip {
    cr-icon {
      --iron-icon-fill-color: var(--google-grey-500);
    }
@@ -7195,12 +7337,10 @@ index c8cfc59789..c6fa717c0a 100644
 +  #profileCardButton[disabled] {
 +    cursor: default;
 +  }
- 
--  #hoverUnderline {
--    border-color: var(--google-grey-700);
++
 +  #profileCardButton:focus-visible {
 +    box-shadow: inset 0 0 0 2px var(--workspace-focus);
-   }
++  }
 +
 +  #profileIdentity {
 +    display: grid;
@@ -7209,7 +7349,9 @@ index c8cfc59789..c6fa717c0a 100644
 +    justify-items: center;
 +    width: 100%;
 +  }
-+
+ 
+-  #hoverUnderline {
+-    border-color: var(--google-grey-700);
 +  #iconContainer {
 +    --domain-icon-size: 20px;
 +    --domain-icon-border-size: 1px;
@@ -7241,7 +7383,7 @@ index c8cfc59789..c6fa717c0a 100644
 +    padding: 0;
 +    text-align: center;
 +    width: auto;
-+  }
+   }
 +
 +  @media (max-height: 540px) {
 +    #gaiaName,
@@ -7259,18 +7401,19 @@ index c8cfc59789..c6fa717c0a 100644
 +  text-align: center;
  }
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.html.ts b/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
-index 1bd8f0838e..673fff483d 100644
+index 1bd8f0838e..8c34b86b7c 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.html.ts
-@@ -5,7 +5,6 @@
+@@ -5,7 +5,7 @@
  import {html} from '//resources/lit/v3_0/lit.rollup.js';
  
  import type {ProfileCardElement} from './profile_card.js';
 -import {isGlicVersion} from './profile_picker_flags.js';
++import {swashInitial} from './profile_picker_util.js';
  
  export function getHtml(this: ProfileCardElement) {
    return html`<!--_html_template_start_-->
-@@ -13,18 +12,26 @@ export function getHtml(this: ProfileCardElement) {
+@@ -13,18 +13,31 @@ export function getHtml(this: ProfileCardElement) {
    <cr-button id="profileCardButton" @click="${this.onProfileClick_}"
        ?disabled="${this.disabled}"
        aria-label="${this.profileState.profileCardButtonLabel}">
@@ -7284,10 +7427,15 @@ index 1bd8f0838e..673fff483d 100644
 -        <cr-icon icon="${this.profileState.avatarBadge}"></cr-icon>
 +    <div id="profileIdentity">
 +      <div id="avatarContainer">
-+        <img
-+            class="profile-avatar ${
-+                this.profileState.hasAvatarRing ? 'with-avatar-ring' : ''}"
-+            alt="" .src="${this.profileState.avatarIcon}">
++        ${this.profileState.avatarImage ? html`
++          <img class="profile-avatar swash-image-avatar" alt=""
++              .src="${this.profileState.avatarImage}">` : html`
++          <div class="profile-avatar swash-emoji-avatar ${
++              this.profileState.avatarEmoji ? '' : 'swash-initial'}"
++              aria-hidden="true" style="${this.swashAvatarStyle_()}">
++            ${this.profileState.avatarEmoji ||
++              swashInitial(this.profileState.localProfileName)}
++          </div>`}
 +        <div id="iconContainer"
 +            ?hidden="${!this.profileState.avatarBadge.length}">
 +          <cr-icon icon="${this.profileState.avatarBadge}"></cr-icon>
@@ -7306,7 +7454,7 @@ index 1bd8f0838e..673fff483d 100644
        ${this.profileState.gaiaName}
      </div>
      <div id="forceSigninContainer" class="profile-card-info secondary-text"
-@@ -36,35 +43,14 @@ export function getHtml(this: ProfileCardElement) {
+@@ -36,35 +49,14 @@ export function getHtml(this: ProfileCardElement) {
        </cr-icon>
      </div>
    </cr-button>
@@ -7345,7 +7493,7 @@ index 1bd8f0838e..673fff483d 100644
  <!--_html_template_end_-->`;
  }
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card.ts b/chrome/browser/resources/signin/profile_picker/profile_card.ts
-index b52c68eb26..7489dce454 100644
+index b52c68eb26..260cc977b1 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card.ts
 @@ -6,11 +6,9 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
@@ -7436,16 +7584,28 @@ index b52c68eb26..7489dce454 100644
    private addGaiaNameTooltipListeners_() {
      const showTooltip = () => {
        if (this.isNameTruncated_(this.$.gaiaName)) {
-@@ -121,7 +93,7 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -121,7 +93,19 @@ export class ProfileCardElement extends ProfileCardElementBase {
      this.$.gaiaNameTooltip.addEventListener('mouseenter', hideTooltip);
    }
  
 -  protected getNameInputTooltipText(): string {
++  protected swashAvatarStyle_(): string {
++    const color = this.profileState.avatarColor;
++    if (!/^#[0-9a-fA-F]{6}$/.test(color)) {
++      return '';
++    }
++    const r = parseInt(color.slice(1, 3), 16);
++    const g = parseInt(color.slice(3, 5), 16);
++    const b = parseInt(color.slice(5, 7), 16);
++    const dark = (0.299 * r + 0.587 * g + 0.114 * b) < 150;
++    return `background:${color};color:${dark ? '#fff' : '#111'}`;
++  }
++
 +  protected getNameTooltip_(): string {
      if (this.profileState.hasEnterpriseLabel) {
        return loadTimeData.getString('controlledSettingPolicy');
      }
-@@ -139,48 +111,6 @@ export class ProfileCardElement extends ProfileCardElementBase {
+@@ -139,48 +123,6 @@ export class ProfileCardElement extends ProfileCardElementBase {
          this.profileState.profilePath);
    }
  
@@ -7495,10 +7655,10 @@ index b52c68eb26..7489dce454 100644
     * Resets active states on the profile card when the tile starts being
     * dragged.
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
-index 616b929cde..e89b8254f6 100644
+index 616b929cde..2c68e7ebff 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.css
-@@ -154,3 +154,47 @@ cr-dialog::part(dialog) {
+@@ -154,3 +154,180 @@ cr-dialog::part(dialog) {
      --cr-button-hover-on-prominent-background-color: transparent;
    }
  }
@@ -7517,6 +7677,139 @@ index 616b929cde..e89b8254f6 100644
 +  inset-block-start: 9px;
 +  inset-inline-end: 9px;
 +  transform: none;
++}
++
++#emojiDialog {
++  --cr-dialog-background-color: var(--workspace-surface);
++  --cr-dialog-border-radius: 16px;
++
++  color: var(--workspace-text);
++}
++
++#emojiDialog::part(dialog) {
++  width: min(410px, calc(100vw - 48px));
++}
++
++#emojiInput {
++  --cr-input-focus-color: var(--workspace-focus);
++}
++
++#avatarPreviewRow {
++  align-items: center;
++  display: flex;
++  gap: 16px;
++  margin-bottom: 16px;
++}
++
++#avatarPreview {
++  align-items: center;
++  background: var(--workspace-hover);
++  color: var(--workspace-text);
++  border-radius: 50%;
++  display: flex;
++  flex-shrink: 0;
++  font-size: 34px;
++  height: 72px;
++  justify-content: center;
++  line-height: 1;
++  object-fit: cover;
++  overflow: hidden;
++  width: 72px;
++}
++
++#avatarPreview.initial {
++  font-size: 30px;
++  font-weight: 600;
++}
++
++#avatarError {
++  color: var(--cr-error-color, #d93025);
++  font-size: 12px;
++  margin-bottom: 8px;
++}
++
++.avatar-section-label {
++  font-size: 12px;
++  margin-bottom: 8px;
++  opacity: 0.7;
++}
++
++#colorGrid {
++  align-items: center;
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin-bottom: 16px;
++}
++
++.color-preset {
++  border: 2px solid transparent;
++  border-radius: 50%;
++  cursor: pointer;
++  height: 26px;
++  padding: 0;
++  width: 26px;
++}
++
++.color-preset.selected {
++  box-shadow: 0 0 0 2px var(--workspace-surface), 0 0 0 4px var(--workspace-focus);
++}
++
++.color-preset:focus-visible {
++  outline: 2px solid var(--workspace-focus);
++  outline-offset: 2px;
++}
++
++#customColorLabel {
++  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
++  border-radius: 50%;
++  cursor: pointer;
++  height: 26px;
++  overflow: hidden;
++  position: relative;
++  width: 26px;
++}
++
++#customColorInput {
++  cursor: pointer;
++  height: 40px;
++  left: -7px;
++  opacity: 0;
++  position: absolute;
++  top: -7px;
++  width: 40px;
++}
++
++#emojiGrid {
++  display: grid;
++  gap: 4px;
++  grid-template-columns: repeat(8, 1fr);
++  margin-top: 16px;
++}
++
++.emoji-preset {
++  background: transparent;
++  border: 0;
++  border-radius: 10px;
++  cursor: pointer;
++  font-size: 22px;
++  line-height: 1;
++  padding: 7px 0;
++}
++
++.emoji-preset:hover {
++  background: var(--workspace-hover);
++}
++
++.emoji-preset:focus-visible {
++  outline: 2px solid var(--workspace-focus);
++}
++
++#saveEmojiButton {
++  --cr-button-background-color: var(--workspace-focus-fill);
++  --cr-button-text-color: var(--workspace-focus-text);
++
++  border-radius: 9px;
 +}
 +
 +#renameDialog {
@@ -7547,10 +7840,18 @@ index 616b929cde..e89b8254f6 100644
 +  --cr-menu-border-radius: 10px;
 +}
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.html.ts b/chrome/browser/resources/signin/profile_picker/profile_card_menu.html.ts
-index e3b6e70324..3ee1bfed2c 100644
+index e3b6e70324..c285c11bf2 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.html.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.html.ts
-@@ -14,6 +14,12 @@ export function getHtml(this: ProfileCardMenuElement) {
+@@ -5,6 +5,7 @@
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ 
+ import type {ProfileCardMenuElement} from './profile_card_menu.js';
++import {swashInitial} from './profile_picker_util.js';
+ 
+ export function getHtml(this: ProfileCardMenuElement) {
+   return html`<!--_html_template_start_-->
+@@ -14,6 +15,17 @@ export function getHtml(this: ProfileCardMenuElement) {
  </cr-icon-button>
  
  <cr-action-menu id="actionMenu" role-description="$i18n{menu}">
@@ -7560,10 +7861,15 @@ index e3b6e70324..3ee1bfed2c 100644
 +    <cr-icon icon="cr:edit-filled" aria-hidden="true"></cr-icon>
 +    $i18n{profileMenuRenameText}
 +  </button>
++  <button id="emojiButton" class="dropdown-item"
++      @click="${this.onEmojiButtonClick_}">
++    <cr-icon icon="cr:edit-filled" aria-hidden="true"></cr-icon>
++    $i18n{swashEmojiMenu}
++  </button>
    <button class="dropdown-item" @click="${this.onCustomizeButtonClick_}">
      <cr-icon icon="cr:edit-filled" aria-hidden="true"></cr-icon>
      $i18n{profileMenuCustomizeText}
-@@ -25,19 +31,39 @@ export function getHtml(this: ProfileCardMenuElement) {
+@@ -25,19 +37,96 @@ export function getHtml(this: ProfileCardMenuElement) {
    ${this.canMoveLeft_() ? html`
      <button id="moveLeftButton" class="dropdown-item"
          @click="${this.onMoveLeftButtonClick_}">
@@ -7604,11 +7910,68 @@ index e3b6e70324..3ee1bfed2c 100644
 +  </div>
 +</cr-dialog>
 +
++<cr-dialog id="emojiDialog" @close="${this.onEmojiDialogClose_}">
++  <div slot="title">$i18n{swashEmojiTitle}</div>
++  <div slot="body">
++    <div id="avatarPreviewRow">
++      ${this.avatarDraftImage_ ? html`
++        <img id="avatarPreview" alt="" .src="${this.avatarDraftImage_}">` : html`
++        <div id="avatarPreview" class="${this.emojiDraft_ ? '' : 'initial'}"
++            style="${this.draftStyle_()}">
++          ${this.emojiDraft_ || swashInitial(this.profileState.localProfileName)}
++        </div>`}
++      <cr-button id="avatarUploadButton" @click="${this.onAvatarUploadClick_}">
++        $i18n{swashAvatarUpload}
++      </cr-button>
++      <input id="avatarFileInput" type="file" accept="image/*" hidden
++          @change="${this.onAvatarFileChange_}">
++    </div>
++    <div id="avatarError" ?hidden="${!this.avatarError_}" role="alert">
++      $i18n{swashAvatarImageError}
++    </div>
++    <div class="avatar-section-label">$i18n{swashAvatarColors}</div>
++    <div id="colorGrid" role="group">
++      ${this.colorPresets_.map(item => html`
++        <button class="color-preset ${
++            this.avatarDraftColor_ === item ? 'selected' : ''}" type="button"
++            data-color="${item}" style="background:${item}"
++            aria-label="${item}"
++            @click="${this.onColorPresetClick_}"></button>`)}
++      <label id="customColorLabel" aria-hidden="true">
++        <input id="customColorInput" type="color"
++            .value="${this.avatarDraftColor_ || '#777777'}"
++            @input="${this.onCustomColorInput_}">
++      </label>
++    </div>
++    <cr-input id="emojiInput" label="$i18n{swashEmojiLabel}"
++        .value="${this.emojiDraft_}"
++        @value-changed="${this.onEmojiValueChanged_}">
++    </cr-input>
++    <div id="emojiGrid" role="group" aria-label="$i18n{swashEmojiLabel}">
++      ${this.emojiPresets_.map(item => html`
++        <button class="emoji-preset" type="button" data-emoji="${item}"
++            @click="${this.onEmojiPresetClick_}">${item}</button>`)}
++    </div>
++  </div>
++  <div slot="button-container">
++    <cr-button id="emojiResetButton" @click="${this.onEmojiResetClick_}">
++      $i18n{swashEmojiReset}
++    </cr-button>
++    <cr-button class="cancel-button" @click="${this.onEmojiCancelClick_}">
++      $i18n{cancel}
++    </cr-button>
++    <cr-button id="saveEmojiButton" class="action-button"
++        @click="${this.onEmojiSaveClick_}">
++      $i18n{profileRenameSave}
++    </cr-button>
++  </div>
++</cr-dialog>
++
  <cr-dialog id="removeConfirmationDialog" ignore-enter-key>
    <div slot="title">${this.removeWarningTitle_}</div>
    <div id="removeWarningHeader" slot="header" class="warning-message">
 diff --git a/chrome/browser/resources/signin/profile_picker/profile_card_menu.ts b/chrome/browser/resources/signin/profile_picker/profile_card_menu.ts
-index 7bd260bbae..9641f91c99 100644
+index 7bd260bbae..2e914dbb45 100644
 --- a/chrome/browser/resources/signin/profile_picker/profile_card_menu.ts
 +++ b/chrome/browser/resources/signin/profile_picker/profile_card_menu.ts
 @@ -7,10 +7,12 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
@@ -7624,34 +7987,106 @@ index 7bd260bbae..9641f91c99 100644
  import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js';
  import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
  import {assertNotReached} from 'chrome://resources/js/assert.js';
-@@ -56,6 +58,8 @@ export interface ProfileCardMenuElement {
+@@ -56,9 +58,63 @@ export interface ProfileCardMenuElement {
      actionMenu: CrActionMenuElement,
      moreActionsButton: HTMLElement,
      removeConfirmationDialog: CrDialogElement,
 +    renameDialog: CrDialogElement,
 +    renameInput: CrInputElement,
++    emojiDialog: CrDialogElement,
++    emojiInput: CrInputElement,
    };
  }
  
-@@ -93,6 +97,8 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
++// Keeps the first `max` user-perceived characters (an emoji with modifiers or
++// a flag counts as one).
++function clampGraphemes(text: string, max: number): string {
++  const trimmed = text.trim();
++  const Segmenter = (Intl as unknown as {
++                      Segmenter?: new (
++                          locales?: string, options?: {granularity: string}) => {
++                        segment(input: string):
++                            Iterable<{segment: string}>,
++                      },
++                    }).Segmenter;
++  const parts = Segmenter ?
++      Array.from(
++          new Segmenter(undefined, {granularity: 'grapheme'}).segment(trimmed),
++          s => s.segment) :
++      Array.from(trimmed);
++  return parts.slice(0, max).join('');
++}
++
++// Reads an image file, crops it to a square and scales it down to 160px, and
++// returns it as a JPEG data URL.
++async function imageFileToAvatarDataUrl(file: File): Promise<string> {
++  if (!file.type.startsWith('image/') || file.size > 30 * 1024 * 1024) {
++    throw new Error('unsupported');
++  }
++  const url = URL.createObjectURL(file);
++  try {
++    const img = new Image();
++    img.src = url;
++    await img.decode();
++    const side = Math.min(img.naturalWidth, img.naturalHeight);
++    if (!side) {
++      throw new Error('empty');
++    }
++    const canvas = document.createElement('canvas');
++    canvas.width = 160;
++    canvas.height = 160;
++    const ctx = canvas.getContext('2d')!;
++    // JPEG has no transparency: put the image on white.
++    ctx.fillStyle = '#ffffff';
++    ctx.fillRect(0, 0, 160, 160);
++    ctx.drawImage(
++        img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
++        side, side, 0, 0, 160, 160);
++    return canvas.toDataURL('image/jpeg', 0.9);
++  } finally {
++    URL.revokeObjectURL(url);
++  }
++}
++
+ const ProfileCardMenuElementBase =
+     WebUiListenerMixinLit(I18nMixinLit(CrLitElement));
+ 
+@@ -93,6 +149,12 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
        profileStatistics_: {type: Array},
  
        moreActionsButtonAriaLabel_: {type: String},
 +      renameDraft_: {type: String},
 +      renameInvalid_: {type: Boolean},
++      emojiDraft_: {type: String},
++      avatarDraftColor_: {type: String},
++      avatarDraftImage_: {type: String},
++      avatarError_: {type: Boolean},
        removeWarningText_: {type: String},
        removeWarningTitle_: {type: String},
      };
-@@ -108,6 +114,8 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
+@@ -108,6 +170,21 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
      Autofill: 0,
    };
    protected accessor moreActionsButtonAriaLabel_: string = '';
 +  protected accessor renameDraft_: string = '';
 +  protected accessor renameInvalid_: boolean = false;
++  protected accessor emojiDraft_: string = '';
++  protected accessor avatarDraftColor_: string = '';
++  protected accessor avatarDraftImage_: string = '';
++  protected accessor avatarError_: boolean = false;
++  protected colorPresets_: string[] = [
++    '#1c1c1e', '#6b7280', '#ef4444', '#f97316', '#eab308',
++    '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899',
++  ];
++  protected emojiPresets_: string[] = [
++    '🏠', '💼', '🎮', '📚', '🎧', '🎨', '🛒', '✈️',
++    '💡', '🔥', '🌿', '🌙', '⭐', '🚀', '🍀', '🐱',
++    '☕', '🎬', '💻', '🧪', '📈', '🎯', '🐶', '🌊',
++  ];
    protected accessor profileStatistics_: ProfileStatistics[] = [
      ProfileStatistics.BROWSING_HISTORY,
      ProfileStatistics.PASSWORDS,
-@@ -116,6 +124,7 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
+@@ -116,6 +193,7 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
    ];
    protected accessor removeWarningText_: string = '';
    protected accessor removeWarningTitle_: string = '';
@@ -7659,7 +8094,7 @@ index 7bd260bbae..9641f91c99 100644
    private manageProfilesBrowserProxy_: ManageProfilesBrowserProxy =
        ManageProfilesBrowserProxyImpl.getInstance();
  
-@@ -169,6 +178,62 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
+@@ -169,6 +247,164 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
          'ProfilePicker_ThreeDottedMenuClicked');
    }
  
@@ -7678,6 +8113,108 @@ index 7bd260bbae..9641f91c99 100644
 +    await this.$.renameDialog.showModal();
 +    input.focus();
 +    input.inputElement.select();
++  }
++
++  protected async onEmojiButtonClick_() {
++    this.$.actionMenu.close();
++    this.emojiDraft_ = this.profileState.avatarEmoji;
++    this.avatarDraftColor_ = this.profileState.avatarColor;
++    this.avatarDraftImage_ = this.profileState.avatarImage;
++    this.avatarError_ = false;
++    await this.updateComplete;
++    await this.$.emojiDialog.showModal();
++  }
++
++  protected draftStyle_(): string {
++    const color = this.avatarDraftColor_;
++    if (!/^#[0-9a-fA-F]{6}$/.test(color)) {
++      return '';
++    }
++    const r = parseInt(color.slice(1, 3), 16);
++    const g = parseInt(color.slice(3, 5), 16);
++    const b = parseInt(color.slice(5, 7), 16);
++    const dark = (0.299 * r + 0.587 * g + 0.114 * b) < 150;
++    return `background:${color};color:${dark ? '#fff' : '#111'}`;
++  }
++
++  protected onEmojiValueChanged_(event: CustomEvent<{value: string}>) {
++    const value = event.detail.value;
++    if (value !== this.emojiDraft_) {
++      this.emojiDraft_ = value;
++      if (value) {
++        this.avatarDraftImage_ = '';
++      }
++    }
++  }
++
++  protected onEmojiPresetClick_(event: Event) {
++    const emoji = (event.currentTarget as HTMLElement).dataset['emoji'];
++    this.emojiDraft_ = emoji || '';
++    this.avatarDraftImage_ = '';
++  }
++
++  protected onColorPresetClick_(event: Event) {
++    const color = (event.currentTarget as HTMLElement).dataset['color'];
++    this.avatarDraftColor_ = color || '';
++    this.avatarDraftImage_ = '';
++  }
++
++  protected onCustomColorInput_(event: Event) {
++    this.avatarDraftColor_ = (event.target as HTMLInputElement).value;
++    this.avatarDraftImage_ = '';
++  }
++
++  protected onAvatarUploadClick_() {
++    this.shadowRoot.querySelector<HTMLInputElement>(
++                       '#avatarFileInput')!.click();
++  }
++
++  protected async onAvatarFileChange_(event: Event) {
++    const input = event.target as HTMLInputElement;
++    const file = input.files && input.files[0];
++    input.value = '';
++    if (!file) {
++      return;
++    }
++    try {
++      this.avatarDraftImage_ = await imageFileToAvatarDataUrl(file);
++      this.avatarDraftColor_ = '';
++      this.emojiDraft_ = '';
++      this.avatarError_ = false;
++    } catch (e) {
++      this.avatarError_ = true;
++    }
++  }
++
++  protected onEmojiResetClick_() {
++    this.$.emojiDialog.close();
++    this.manageProfilesBrowserProxy_.setSwashProfileAvatar(
++        this.profileState.profilePath, '', '');
++  }
++
++  protected onEmojiCancelClick_() {
++    this.$.emojiDialog.cancel();
++  }
++
++  protected onEmojiDialogClose_() {}
++
++  protected onEmojiSaveClick_() {
++    const path = this.profileState.profilePath;
++    const image = this.avatarDraftImage_;
++    this.$.emojiDialog.close();
++    if (image) {
++      if (image !== this.profileState.avatarImage) {
++        this.manageProfilesBrowserProxy_.setSwashProfileImage(path, image);
++      }
++      return;
++    }
++    const emoji = clampGraphemes(this.emojiDraft_, 2);
++    const color = this.avatarDraftColor_;
++    if (emoji !== this.profileState.avatarEmoji ||
++        color !== this.profileState.avatarColor ||
++        this.profileState.avatarImage) {
++      this.manageProfilesBrowserProxy_.setSwashProfileAvatar(path, color, emoji);
++    }
 +  }
 +
 +  protected onRenameValueChanged_(event: CustomEvent<{value: string}>) {
@@ -7722,7 +8259,7 @@ index 7bd260bbae..9641f91c99 100644
    protected onRemoveButtonClick_(e: Event) {
      e.stopPropagation();
      e.preventDefault();
-@@ -226,12 +291,24 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
+@@ -226,12 +462,24 @@ export class ProfileCardMenuElement extends ProfileCardMenuElementBase {
      this.$.actionMenu.close();
    }
  
@@ -8749,6 +9286,47 @@ index af83850f2a..c2d520a892 100644
 +    --workspace-focus-text: #181818;
 +  }
 +}
+diff --git a/chrome/browser/resources/signin/profile_picker/profile_picker_util.ts b/chrome/browser/resources/signin/profile_picker/profile_picker_util.ts
+index 326b995fcd..c9d05bd1be 100644
+--- a/chrome/browser/resources/signin/profile_picker/profile_picker_util.ts
++++ b/chrome/browser/resources/signin/profile_picker/profile_picker_util.ts
+@@ -17,6 +17,9 @@ export function createDummyProfileState(): ProfileState {
+     profileCardButtonLabel: '',
+     hasEnterpriseLabel: false,
+     hasAvatarRing: false,
++    avatarEmoji: '',
++    avatarColor: '',
++    avatarImage: '',
+   };
+ }
+ 
+@@ -31,3 +34,26 @@ export function createDummyAutogeneratedThemeColorInfo():
+     themeGenericAvatar: '',
+   };
+ }
++
++/**
++ * Swash: first user-perceived character of a workspace name, shown on the
++ * default avatar.
++ */
++export function swashInitial(name: string): string {
++  const trimmed = name.trim();
++  if (!trimmed) {
++    return '•';
++  }
++  const Segmenter = (Intl as unknown as {
++                      Segmenter?: new (
++                          locales?: string, options?: {granularity: string}) => {
++                        segment(input: string): Iterable<{segment: string}>,
++                      },
++                    }).Segmenter;
++  const first = Segmenter ?
++      Array.from(
++          new Segmenter(undefined, {granularity: 'grapheme'}).segment(trimmed),
++          s => s.segment)[0]! :
++      Array.from(trimmed)[0]!;
++  return first.toUpperCase();
++}
 diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
 index 92f67ab422..ad989d5cd8 100644
 --- a/chrome/browser/search/search.cc
@@ -9607,21 +10185,125 @@ index c79755aa47..6ab67fb873 100644
    Delegate* delegate() const { return delegate_; }
  
 diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
-index e793577883..b62b7d2a39 100644
+index e793577883..9c0e54cf1c 100644
 --- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
 +++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
-@@ -11,7 +11,10 @@
+@@ -4,14 +4,27 @@
+ 
+ #include "chrome/browser/ui/views/profiles/avatar_toolbar_button.h"
+ 
++#include <optional>
++
+ #include "base/check.h"
+ #include "base/check_is_test.h"
++#include "base/containers/span.h"
+ #include "base/feature_list.h"
++#include "base/base64.h"
+ #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
++#include "base/strings/string_number_conversions.h"
++#include "base/strings/utf_string_conversions.h"
  #include "base/task/single_thread_task_runner.h"
  #include "base/time/time.h"
++#include "cc/paint/paint_flags.h"
 +#include "chrome/app/vector_icons/vector_icons.h"
 +#include "chrome/browser/browser_process.h"
  #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/profiles/profile_attributes_entry.h"
++#include "chrome/browser/profiles/profile_attributes_storage.h"
++#include "chrome/browser/profiles/profile_manager.h"
 +#include "chrome/browser/ui/profiles/profile_picker.h"
  #include "chrome/browser/profiles/profile_avatar_icon_util.h"
  #include "chrome/browser/ui/browser_element_identifiers.h"
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-@@ -57,6 +60,9 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
+@@ -24,13 +37,21 @@
+ #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
+ #include "components/user_education/common/user_education_class_properties.h"
++#include "third_party/skia/include/core/SkBitmap.h"
++#include "third_party/skia/include/core/SkPath.h"
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/models/image_model_utils.h"
+ #include "ui/color/color_provider.h"
+ #include "ui/color/color_provider_key.h"
+ #include "ui/compositor/layer.h"
++#include "ui/gfx/canvas.h"
++#include "ui/gfx/codec/jpeg_codec.h"
++#include "ui/gfx/geometry/point_f.h"
++#include "ui/gfx/font_list.h"
++#include "ui/gfx/image/canvas_image_source.h"
+ #include "ui/gfx/image/image.h"
++#include "ui/gfx/image/image_skia.h"
+ #include "ui/gfx/scoped_animation_duration_scale_mode.h"
+ #include "ui/gfx/text_constants.h"
+ #include "ui/native_theme/native_theme.h"
+@@ -49,6 +70,64 @@ constexpr int kChromeRefreshImageLabelPadding = 6;
+ // Value used to enlarge the AvatarIcon to accommodate for DIP scaling.
+ constexpr int kAvatarIconEnlargement = 1;
+ 
++#if BUILDFLAG(IS_MAC)
++// Swash: draws a workspace's custom avatar (uploaded image, or solid color
++// with optional emoji / short text, or emoji alone) as the toolbar icon.
++class SwashAvatarImageSource : public gfx::CanvasImageSource {
++ public:
++  SwashAvatarImageSource(std::u16string text,
++                         std::optional<SkColor> background,
++                         SkBitmap image,
++                         int size,
++                         SkColor foreground)
++      : gfx::CanvasImageSource(gfx::Size(size, size)),
++        text_(std::move(text)),
++        background_(background),
++        image_(std::move(image)),
++        foreground_(foreground) {}
++
++  void Draw(gfx::Canvas* canvas) override {
++    const float diameter = static_cast<float>(size().width());
++    const gfx::PointF center(diameter / 2, diameter / 2);
++    if (!image_.drawsNothing()) {
++      SkPath circle = SkPath::Circle(center.x(), center.y(), diameter / 2);
++      canvas->ClipPath(circle, /*do_anti_alias=*/true);
++      canvas->DrawImageInt(gfx::ImageSkia::CreateFromBitmap(image_, 1.0f), 0, 0,
++                           image_.width(), image_.height(), 0, 0, size().width(),
++                           size().height(), /*filter=*/true);
++      return;
++    }
++    SkColor text_color = foreground_;
++    if (background_) {
++      cc::PaintFlags flags;
++      flags.setAntiAlias(true);
++      flags.setColor(*background_);
++      canvas->DrawCircle(center, diameter / 2, flags);
++      const float luma = 0.299f * SkColorGetR(*background_) +
++                         0.587f * SkColorGetG(*background_) +
++                         0.114f * SkColorGetB(*background_);
++      text_color = luma < 150 ? SK_ColorWHITE : SkColorSetRGB(17, 17, 17);
++    }
++    if (text_.empty()) {
++      return;
++    }
++    gfx::FontList font_list;
++    const float scale = background_ ? 0.55f : 0.85f;
++    const int target = static_cast<int>(size().height() * scale);
++    font_list = font_list.DeriveWithSizeDelta(target - font_list.GetFontSize());
++    canvas->DrawStringRectWithFlags(
++        text_, font_list, text_color, gfx::Rect(size()),
++        gfx::Canvas::TEXT_ALIGN_CENTER | gfx::Canvas::NO_ELLIPSIS);
++  }
++
++ private:
++  std::u16string text_;
++  std::optional<SkColor> background_;
++  SkBitmap image_;
++  SkColor foreground_;
++};
++#endif
++
+ }  // namespace
+ 
+ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
+@@ -57,6 +136,9 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
                                          /*is_source_accelerator=*/false)),
        state_manager_(*this, browser),
        slide_animation_(this) {
@@ -9631,7 +10313,7 @@ index e793577883..b62b7d2a39 100644
    state_manager_.InitializeStates();
  #if BUILDFLAG(IS_CHROMEOS)
    // On CrOS this button should only show as badging for Incognito, Guest and
-@@ -101,6 +107,15 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
+@@ -101,6 +183,15 @@ AvatarToolbarButton::AvatarToolbarButton(BrowserWindowInterface* browser)
  
  AvatarToolbarButton::~AvatarToolbarButton() = default;
  
@@ -9647,7 +10329,7 @@ index e793577883..b62b7d2a39 100644
  void AvatarToolbarButton::UpdateIcon() {
    // If the widget is not set yet, the button doesn't have access to the theme
    // provider to set colors. Defer updating until AddedToWidget(). This may get
-@@ -117,6 +132,16 @@ void AvatarToolbarButton::UpdateIcon() {
+@@ -117,6 +208,47 @@ void AvatarToolbarButton::UpdateIcon() {
    auto [icon, icon_type] = state_provider->GetAvatarIcon(
        icon_size, GetForegroundColor(ButtonState::STATE_NORMAL),
        *color_provider);
@@ -9659,12 +10341,43 @@ index e793577883..b62b7d2a39 100644
 +        kSwashWorkspaceIcon, GetForegroundColor(ButtonState::STATE_NORMAL),
 +        icon_size);
 +    icon_type = AvatarIconType::kPlaceholder;
++
++    ProfileAttributesEntry* entry =
++        g_browser_process->profile_manager()
++            ->GetProfileAttributesStorage()
++            .GetProfileAttributesWithPath(swash_browser_->GetProfile()->GetPath());
++    if (entry) {
++      SkBitmap image;
++      constexpr std::string_view kPrefix = "data:image/jpeg;base64,";
++      const std::string image_url = entry->GetSwashAvatarImage();
++      std::string bytes;
++      if (image_url.starts_with(kPrefix) &&
++          base::Base64Decode(std::string_view(image_url).substr(kPrefix.size()),
++                             &bytes)) {
++        image = gfx::JPEGCodec::Decode(base::as_byte_span(bytes));
++      }
++      const std::string color_hex = entry->GetSwashAvatarColor();
++      std::optional<SkColor> background;
++      uint32_t rgb = 0;
++      if (color_hex.size() == 7 && color_hex[0] == '#' &&
++          base::HexStringToUInt(color_hex.substr(1), &rgb)) {
++        background = SkColorSetRGB((rgb >> 16) & 0xff, (rgb >> 8) & 0xff,
++                                   rgb & 0xff);
++      }
++      const std::string emoji = entry->GetSwashEmoji();
++      if (!image.drawsNothing() || background || !emoji.empty()) {
++        icon = ui::ImageModel::FromImageSkia(
++            gfx::CanvasImageSource::MakeImageSkia<SwashAvatarImageSource>(
++                base::UTF8ToUTF16(emoji), background, std::move(image),
++                icon_size, GetForegroundColor(ButtonState::STATE_NORMAL)));
++      }
++    }
 +  }
 +#endif
  
    SetImageModel(ButtonState::STATE_NORMAL, icon);
    SetImageModel(ButtonState::STATE_DISABLED,
-@@ -258,6 +283,11 @@ void AvatarToolbarButton::UpdateText() {
+@@ -258,6 +390,11 @@ void AvatarToolbarButton::UpdateText() {
    AnimateTextChange(state_provider, color_provider);
  
    SetTooltipText(state_provider->GetAvatarTooltipText());
@@ -9676,7 +10389,7 @@ index e793577883..b62b7d2a39 100644
    UpdateAccessibilityLabel();
    // Update the layout insets after `SetHighlight()` since
    // text might be updated by setting the highlight.
-@@ -297,6 +327,14 @@ void AvatarToolbarButton::AnnounceInternal(std::u16string text) {
+@@ -297,6 +434,14 @@ void AvatarToolbarButton::AnnounceInternal(std::u16string text) {
  
  void AvatarToolbarButton::UpdateAccessibilityLabel() {
    auto [name, description] = state_manager_.GetAccessibilityLabels(GetText());
@@ -9691,7 +10404,7 @@ index e793577883..b62b7d2a39 100644
  
    GetViewAccessibility().SetName(name);
    GetViewAccessibility().SetDescription(description);
-@@ -449,6 +487,13 @@ void AvatarToolbarButton::OnThemeChanged() {
+@@ -449,6 +594,13 @@ void AvatarToolbarButton::OnThemeChanged() {
  }
  
  void AvatarToolbarButton::ButtonPressed(bool is_source_accelerator) {
@@ -9786,10 +10499,10 @@ index 5183f3e5af..11825e1722 100644
  
  void ProfilePickerFlowController::OnDeviceSignalsDisclaimerResult(
 diff --git a/chrome/browser/ui/views/profiles/profile_picker_view.cc b/chrome/browser/ui/views/profiles/profile_picker_view.cc
-index 114e8ddad0..60dc10dd05 100644
+index 114e8ddad0..86e63ba792 100644
 --- a/chrome/browser/ui/views/profiles/profile_picker_view.cc
 +++ b/chrome/browser/ui/views/profiles/profile_picker_view.cc
-@@ -89,7 +89,26 @@
+@@ -89,7 +89,27 @@
  #endif
  
  #if BUILDFLAG(IS_MAC)
@@ -9804,6 +10517,7 @@ index 114e8ddad0..60dc10dd05 100644
 +
 +#include "base/no_destructor.h"
  #include "chrome/browser/global_keyboard_shortcuts_mac.h"
++#include "chrome/browser/file_select_helper.h"
 +#include "chrome/browser/profiles/profile.h"
 +#include "chrome/browser/sessions/tab_restore_service_factory.h"
 +#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -9816,7 +10530,22 @@ index 114e8ddad0..60dc10dd05 100644
  #include "chrome/browser/renderer_host/chrome_render_widget_host_view_mac_history_swiping_control.h"
  #endif
  
-@@ -578,6 +597,9 @@ ProfilePickerView::~ProfilePickerView() {
+@@ -508,6 +528,14 @@ bool ProfilePickerView::CanNavigateBack() const {
+   return flow_controller_ && flow_controller_->CanNavigateBack();
+ }
+ 
++void ProfilePickerView::RunFileChooser(
++    content::RenderFrameHost* render_frame_host,
++    scoped_refptr<content::FileSelectListener> listener,
++    const blink::mojom::FileChooserParams& params) {
++  FileSelectHelper::RunFileChooser(render_frame_host, std::move(listener),
++                                   params);
++}
++
+ bool ProfilePickerView::HandleContextMenu(
+     content::RenderFrameHost& render_frame_host,
+     const content::ContextMenuParams& params) {
+@@ -578,6 +606,9 @@ ProfilePickerView::~ProfilePickerView() {
    if (contents_) {
      contents_->SetDelegate(nullptr);
    }
@@ -9826,7 +10555,7 @@ index 114e8ddad0..60dc10dd05 100644
  }
  
  bool ProfilePickerView::MaybeReopen(ProfilePicker::Params& params) {
-@@ -995,3 +1017,219 @@ BEGIN_METADATA(ProfilePickerView)
+@@ -995,3 +1026,219 @@ BEGIN_METADATA(ProfilePickerView)
  END_METADATA
  
  DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(ProfilePickerView, kViewId);
@@ -10046,6 +10775,30 @@ index 114e8ddad0..60dc10dd05 100644
 +
 +}  // namespace swash_workspace
 +#endif  // BUILDFLAG(IS_MAC)
+diff --git a/chrome/browser/ui/views/profiles/profile_picker_view.h b/chrome/browser/ui/views/profiles/profile_picker_view.h
+index 1017b41ec7..c5e4fb5afa 100644
+--- a/chrome/browser/ui/views/profiles/profile_picker_view.h
++++ b/chrome/browser/ui/views/profiles/profile_picker_view.h
+@@ -19,6 +19,8 @@
+ #include "chrome/browser/ui/views/profiles/profile_management_types.h"
+ #include "chrome/browser/ui/views/profiles/profile_picker_web_contents_host.h"
+ #include "components/keep_alive_registry/scoped_keep_alive.h"
++#include "content/public/browser/file_select_listener.h"
++#include "third_party/blink/public/mojom/choosers/file_chooser.mojom-forward.h"
+ #include "components/user_education/common/feature_promo/feature_promo_controller.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/base/mojom/window_open_disposition.mojom-forward.h"
+@@ -88,6 +90,10 @@ class ProfilePickerView
+   // content::WebContentsDelegate:
+   bool HandleContextMenu(content::RenderFrameHost& render_frame_host,
+                          const content::ContextMenuParams& params) override;
++  // Swash: lets the workspace avatar dialog pick an image file.
++  void RunFileChooser(content::RenderFrameHost* render_frame_host,
++                      scoped_refptr<content::FileSelectListener> listener,
++                      const blink::mojom::FileChooserParams& params) override;
+   content::WebContents* AddNewContents(
+       content::WebContents* source,
+       std::unique_ptr<content::WebContents> new_contents,
 diff --git a/chrome/browser/ui/views/profiles/profile_picker_widget.cc b/chrome/browser/ui/views/profiles/profile_picker_widget.cc
 index bf31502de4..b03cfe391f 100644
 --- a/chrome/browser/ui/views/profiles/profile_picker_widget.cc
@@ -12358,10 +13111,20 @@ index f7eca2dda7..4fdb6cf71c 100644
    html_source->AddString("aboutBrowserVersion", browser_version);
    html_source->AddString(
 diff --git a/chrome/browser/ui/webui/signin/profile_picker_handler.cc b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
-index bc57c44dbd..604bba46b2 100644
+index bc57c44dbd..fa1a825e20 100644
 --- a/chrome/browser/ui/webui/signin/profile_picker_handler.cc
 +++ b/chrome/browser/ui/webui/signin/profile_picker_handler.cc
-@@ -203,7 +203,17 @@ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
+@@ -20,6 +20,9 @@
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
+ #include "base/strings/string_number_conversions.h"
++#include "base/base64.h"
++#include "base/containers/span.h"
++#include "ui/gfx/codec/jpeg_codec.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/trace_event/trace_event.h"
+@@ -203,7 +206,17 @@ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
                                     float scale) {
    base::DictValue profile_entry;
    profile_entry.Set("profilePath", base::FilePathToValue(entry->GetPath()));
@@ -12380,7 +13143,7 @@ index bc57c44dbd..604bba46b2 100644
    profile_entry.Set("hasEnterpriseLabel",
                      !entry->GetEnterpriseProfileLabel().empty());
    profile_entry.Set("isSyncing",
-@@ -215,7 +225,6 @@ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
+@@ -215,7 +228,6 @@ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
    profile_entry.Set("gaiaName", entry->GetGAIAName());
    profile_entry.Set("userName", entry->GetUserName());
  
@@ -12388,8 +13151,121 @@ index bc57c44dbd..604bba46b2 100644
    std::u16string profileCardButtonLabel = l10n_util::GetStringFUTF16(
        IDS_PROFILE_PICKER_PROFILE_CARD_LABEL, local_profile_name);
    if (entry->GetIsManaged() == signin::Tribool::kTrue) {
+@@ -238,6 +250,9 @@ base::DictValue CreateProfileState(const ProfileAttributesEntry* entry,
+   profile_entry.Set("profileCardButtonLabel", profileCardButtonLabel);
+   profile_entry.Set("hasAvatarRing", has_gradient_ring);
+   profile_entry.Set("avatarIcon", icon_url);
++  profile_entry.Set("avatarEmoji", entry->GetSwashEmoji());
++  profile_entry.Set("avatarColor", entry->GetSwashAvatarColor());
++  profile_entry.Set("avatarImage", entry->GetSwashAvatarImage());
+   return profile_entry;
+ }
+ 
+@@ -349,6 +364,14 @@ void ProfilePickerHandler::RegisterMessages() {
+       "cancelProfileSwitch",
+       base::BindRepeating(&ProfilePickerHandler::HandleCancelProfileSwitch,
+                           base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "setSwashProfileAvatar",
++      base::BindRepeating(&ProfilePickerHandler::HandleSetSwashProfileAvatar,
++                          base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "setSwashProfileImage",
++      base::BindRepeating(&ProfilePickerHandler::HandleSetSwashProfileImage,
++                          base::Unretained(this)));
+   web_ui()->RegisterMessageCallback(
+       "setProfileName",
+       base::BindRepeating(&ProfilePickerHandler::HandleSetProfileName,
+@@ -704,6 +727,74 @@ void ProfilePickerHandler::HandleSetProfileName(const base::ListValue& args) {
+   entry->SetLocalProfileName(profile_name, /*is_default_name=*/false);
+ }
+ 
++namespace {
++
++ProfileAttributesEntry* GetSwashEntry(const base::Value& path_value) {
++  std::optional<base::FilePath> profile_path = base::ValueToFilePath(path_value);
++  if (!profile_path) {
++    return nullptr;
++  }
++  return g_browser_process->profile_manager()
++      ->GetProfileAttributesStorage()
++      .GetProfileAttributesWithPath(profile_path.value());
++}
++
++bool IsHexColor(const std::string& color) {
++  if (color.size() != 7 || color[0] != '#') {
++    return false;
++  }
++  return std::all_of(color.begin() + 1, color.end(), [](char c) {
++    return base::IsHexDigit(c);
++  });
++}
++
++}  // namespace
++
++// Solid-color / emoji avatar. Clears any uploaded image.
++void ProfilePickerHandler::HandleSetSwashProfileAvatar(
++    const base::ListValue& args) {
++  CHECK_EQ(3U, args.size());
++  ProfileAttributesEntry* entry = GetSwashEntry(args[0]);
++  if (!entry || !args[1].is_string() || !args[2].is_string()) {
++    return;
++  }
++  std::string color = args[1].GetString();
++  std::string emoji(
++      base::TrimWhitespaceASCII(args[2].GetString(), base::TRIM_ALL));
++  // A few characters at most (an emoji with modifiers can take many bytes).
++  if ((!color.empty() && !IsHexColor(color)) || emoji.size() > 32 ||
++      !base::IsStringUTF8(emoji)) {
++    return;
++  }
++  entry->SetSwashAvatar(color, emoji, /*image_data_url=*/"");
++}
++
++// Uploaded image, sent by the page as a small downscaled JPEG data URL.
++void ProfilePickerHandler::HandleSetSwashProfileImage(
++    const base::ListValue& args) {
++  CHECK_EQ(2U, args.size());
++  ProfileAttributesEntry* entry = GetSwashEntry(args[0]);
++  if (!entry || !args[1].is_string()) {
++    return;
++  }
++  constexpr std::string_view kPrefix = "data:image/jpeg;base64,";
++  const std::string& url = args[1].GetString();
++  if (url.size() > 100000 || !url.starts_with(kPrefix)) {
++    return;
++  }
++  std::string bytes;
++  if (!base::Base64Decode(std::string_view(url).substr(kPrefix.size()),
++                          &bytes) ||
++      bytes.empty()) {
++    return;
++  }
++  SkBitmap bitmap = gfx::JPEGCodec::Decode(base::as_byte_span(bytes));
++  if (bitmap.drawsNothing() || bitmap.width() > 512 || bitmap.height() > 512) {
++    return;
++  }
++  entry->SetSwashAvatar(/*color=*/"", /*emoji=*/"", url);
++}
++
+ void ProfilePickerHandler::HandleRemoveProfile(const base::ListValue& args) {
+   CHECK_EQ(1U, args.size());
+   const base::Value& profile_path_value = args[0];
+diff --git a/chrome/browser/ui/webui/signin/profile_picker_handler.h b/chrome/browser/ui/webui/signin/profile_picker_handler.h
+index 61f3730027..e33444b2af 100644
+--- a/chrome/browser/ui/webui/signin/profile_picker_handler.h
++++ b/chrome/browser/ui/webui/signin/profile_picker_handler.h
+@@ -118,6 +118,8 @@ class ProfilePickerHandler : public content::WebUIMessageHandler,
+   void HandleGetProfileStatistics(const base::ListValue& args);
+   void HandleCloseProfileStatistics(const base::ListValue& args);
+   void HandleSetProfileName(const base::ListValue& args);
++  void HandleSetSwashProfileAvatar(const base::ListValue& args);
++  void HandleSetSwashProfileImage(const base::ListValue& args);
+   void HandleUpdateProfileOrder(const base::ListValue& args);
+   void HandleOnLearnMoreClicked(const base::ListValue& args);
+ 
 diff --git a/chrome/browser/ui/webui/signin/profile_picker_ui.cc b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
-index cc442b7e0e..28b4ee064d 100644
+index cc442b7e0e..55954f4e1a 100644
 --- a/chrome/browser/ui/webui/signin/profile_picker_ui.cc
 +++ b/chrome/browser/ui/webui/signin/profile_picker_ui.cc
 @@ -17,10 +17,12 @@
@@ -12447,7 +13323,7 @@ index cc442b7e0e..28b4ee064d 100644
        {"left_banner_dark.svg", IDR_SIGNIN_IMAGES_SHARED_LEFT_BANNER_DARK_SVG},
        {"right_banner.svg", IDR_SIGNIN_IMAGES_SHARED_RIGHT_BANNER_SVG},
        {"right_banner_dark.svg", IDR_SIGNIN_IMAGES_SHARED_RIGHT_BANNER_DARK_SVG},
-@@ -298,6 +304,29 @@ ProfilePickerUI::ProfilePickerUI(content::WebUI* web_ui)
+@@ -298,6 +304,48 @@ ProfilePickerUI::ProfilePickerUI(content::WebUI* web_ui)
        content::WebUIDataSource::CreateAndAdd(
            profile, chrome::kChromeUIProfilePickerHost);
  
@@ -12468,6 +13344,25 @@ index cc442b7e0e..28b4ee064d 100644
 +      "swashCurrentWorkspacePath",
 +      has_workspace ? workspace->GetPath().AsUTF8Unsafe() : std::string());
 +#endif
++  {
++    const bool ko = g_browser_process->GetApplicationLocale().starts_with("ko");
++    html_source->AddString("swashEmojiMenu",
++                           ko ? u"아바타 변경" : u"Change avatar");
++    html_source->AddString("swashAvatarUpload",
++                           ko ? u"이미지 올리기" : u"Upload image");
++    html_source->AddString("swashAvatarColors", ko ? u"단색" : u"Solid color");
++    html_source->AddString(
++        "swashAvatarImageError",
++        ko ? u"이미지를 불러오지 못했어요. 다른 파일을 골라 보세요."
++           : u"Couldn't load that image. Try another file.");
++    html_source->AddString("swashEmojiTitle",
++                           ko ? u"워크스페이스 아바타" : u"Workspace avatar");
++    html_source->AddString(
++        "swashEmojiLabel",
++        ko ? u"이모지 또는 글자 (최대 2자)" : u"Emoji or letters (up to 2)");
++    html_source->AddString("swashEmojiReset",
++                           ko ? u"기본으로" : u"Use default");
++  }
 +  html_source->AddString(
 +      "swashCurrentWorkspace",
 +      g_browser_process->GetApplicationLocale().starts_with("ko")
