@@ -32,6 +32,8 @@ trap 'rm -rf "$work"' EXIT
 ditto "$app" "$work/Swash.app"
 # Give the whole bundle a consistent ad-hoc signature, so macOS offers
 # "Open Anyway" instead of calling the download damaged.
+# A local Google API key (set-google-api-key.sh) must not ship in releases.
+plutil -remove GOOGLE_API_KEY "$work/Swash.app/Contents/Frameworks/Swash Framework.framework/Resources/Info.plist" 2>/dev/null || true
 codesign --force --deep --sign - "$work/Swash.app"
 codesign --verify --deep --strict "$work/Swash.app"
 

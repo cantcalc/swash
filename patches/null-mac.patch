@@ -1,5 +1,5 @@
 diff --git a/chrome/app/app-Info.plist b/chrome/app/app-Info.plist
-index 6fada0a2b1..de30e756e0 100644
+index 6fada0a2b1..a6dbb97ae4 100644
 --- a/chrome/app/app-Info.plist
 +++ b/chrome/app/app-Info.plist
 @@ -149,8 +149,6 @@
@@ -20,6 +20,15 @@ index 6fada0a2b1..de30e756e0 100644
  	<key>NSAppleScriptEnabled</key>
  	<true/>
  	<key>OSAScriptingDefinition</key>
+@@ -712,6 +712,8 @@
+ 			</dict>
+ 		</dict>
+ 	</array>
++	<key>NSSpeechRecognitionUsageDescription</key>
++	<string>Swash uses speech recognition to turn your voice into text on web pages.</string>
+ 	<key>NSUserNotificationAlertStyle</key>
+ 	<string>banner</string>
+ 	<key>GPUEjectPolicy</key>
 diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
 index 1cbf3e728d..9462b36a4c 100644
 --- a/chrome/app/chromium_strings.grd
@@ -14346,6 +14355,636 @@ index 9551dab91d..f82dfa66ca 100644
 +CUBIC_TO, 3.54, 19.84, 3.38, 19.66, 3.29, 19.51,
 +CUBIC_TO, 3.2, 19.36, 3, 19.37, 3.14, 18.99,
 +CLOSE
+diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
+index 0666c02290..5aeaf68e82 100644
+--- a/content/browser/BUILD.gn
++++ b/content/browser/BUILD.gn
+@@ -2771,6 +2771,10 @@ source_set("browser") {
+       "sandbox_support_mac_impl.mm",
+       "scheduler/responsiveness/native_event_observer_mac.mm",
+       "screenlock_monitor/screenlock_monitor_device_source_mac.mm",
++      "speech/mac_speech_recognition_engine.h",
++      "speech/mac_speech_recognition_engine.cc",
++      "speech/mac_speech_task.h",
++      "speech/mac_speech_task.mm",
+       "speech/tts_mac.h",
+       "speech/tts_mac.mm",
+       "theme_helper_mac.h",
+@@ -2793,6 +2797,7 @@ source_set("browser") {
+       "//ui/events:dom_keyboard_layout",
+     ]
+     frameworks += [
++      "Speech.framework",
+       "AppKit.framework",
+       "AVFAudio.framework",
+       "Carbon.framework",
+diff --git a/content/browser/speech/mac_speech_recognition_engine.cc b/content/browser/speech/mac_speech_recognition_engine.cc
+new file mode 100644
+index 0000000000..6c5f75a259
+--- /dev/null
++++ b/content/browser/speech/mac_speech_recognition_engine.cc
+@@ -0,0 +1,249 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "content/browser/speech/mac_speech_recognition_engine.h"
++
++#include <algorithm>
++#include <utility>
++
++#include "base/functional/bind.h"
++#include "base/task/bind_post_task.h"
++#include "base/task/sequenced_task_runner.h"
++#include "base/time/time.h"
++#include "components/speech/audio_buffer.h"
++#include "content/browser/speech/mac_speech_task.h"
++
++namespace content {
++
++namespace {
++
++constexpr int kAudioChunkDurationMs = 100;
++constexpr int kDefaultSampleRate = 16000;
++constexpr int kMaxFailuresInARow = 3;
++constexpr base::TimeDelta kFinalResultTimeout = base::Seconds(8);
++
++}  // namespace
++
++MacSpeechRecognitionEngine::MacSpeechRecognitionEngine(
++    const std::string& language,
++    bool continuous,
++    bool interim_results)
++    : language_(language),
++      continuous_(continuous),
++      interim_results_(interim_results) {}
++
++MacSpeechRecognitionEngine::~MacSpeechRecognitionEngine() {
++  CancelTask();
++}
++
++void MacSpeechRecognitionEngine::StartRecognition() {
++  started_ = true;
++  audio_ended_ = false;
++  failures_ = 0;
++  transcript_.clear();
++  committed_.clear();
++  has_final_result_ = false;
++  pending_audio_.clear();
++
++  switch (MacSpeechTask::GetAuthorization()) {
++    case MacSpeechTask::Authorization::kGranted:
++      StartTask();
++      return;
++    case MacSpeechTask::Authorization::kNotDetermined:
++      waiting_for_authorization_ = true;
++      MacSpeechTask::RequestAuthorization(base::BindPostTask(
++          base::SequencedTaskRunner::GetCurrentDefault(),
++          base::BindRepeating(&MacSpeechRecognitionEngine::OnAuthorization,
++                              weak_factory_.GetWeakPtr())));
++      return;
++    case MacSpeechTask::Authorization::kDenied:
++      SendError(media::mojom::SpeechRecognitionErrorCode::kServiceNotAllowed);
++      return;
++  }
++}
++
++void MacSpeechRecognitionEngine::OnAuthorization(bool granted) {
++  waiting_for_authorization_ = false;
++  if (!granted) {
++    SendError(media::mojom::SpeechRecognitionErrorCode::kServiceNotAllowed);
++    return;
++  }
++  StartTask();
++}
++
++void MacSpeechRecognitionEngine::StartTask() {
++  CancelTask();
++  committed_.clear();
++  const int sample_rate = audio_parameters_.IsValid()
++                              ? audio_parameters_.sample_rate()
++                              : kDefaultSampleRate;
++  MacSpeechTask::Failure failure;
++  task_ = MacSpeechTask::Create(
++      language_, sample_rate,
++      base::BindPostTask(
++          base::SequencedTaskRunner::GetCurrentDefault(),
++          base::BindRepeating(&MacSpeechRecognitionEngine::OnResult,
++                              weak_factory_.GetWeakPtr(), ++generation_)),
++      &failure);
++  if (!task_) {
++    SendError(
++        failure == MacSpeechTask::Failure::kLanguageNotSupported
++            ? media::mojom::SpeechRecognitionErrorCode::kLanguageNotSupported
++            : media::mojom::SpeechRecognitionErrorCode::kNetwork);
++    return;
++  }
++  for (const auto& samples : pending_audio_) {
++    task_->Append(samples);
++  }
++  pending_audio_.clear();
++  if (audio_ended_) {
++    task_->EndAudio();
++  }
++}
++
++void MacSpeechRecognitionEngine::CancelTask() {
++  if (!task_) {
++    return;
++  }
++  ++generation_;
++  task_.reset();
++}
++
++void MacSpeechRecognitionEngine::TakeAudioChunk(const AudioChunk& data) {
++  if (!started_ || audio_ended_) {
++    return;
++  }
++  std::vector<float> samples;
++  samples.reserve(data.NumSamples());
++  for (size_t i = 0; i < data.NumSamples(); ++i) {
++    samples.push_back(data.GetSample16(i) / 32768.0f);
++  }
++  if (task_) {
++    task_->Append(samples);
++  } else if (waiting_for_authorization_) {
++    pending_audio_.push_back(std::move(samples));
++  }
++}
++
++void MacSpeechRecognitionEngine::AudioChunksEnded() {
++  audio_ended_ = true;
++  final_result_timer_.Start(
++      FROM_HERE, kFinalResultTimeout,
++      base::BindOnce(&MacSpeechRecognitionEngine::OnFinalResultTimeout,
++                     weak_factory_.GetWeakPtr()));
++  if (task_) {
++    task_->EndAudio();
++  } else if (!waiting_for_authorization_) {
++    // The last result has already been delivered.
++    SendResult(/*is_provisional=*/false);
++  }
++}
++
++void MacSpeechRecognitionEngine::OnResult(int generation,
++                                          const std::u16string& transcript,
++                                          double confidence,
++                                          bool segment_ended,
++                                          bool is_final,
++                                          bool failed) {
++  if (!started_ || generation != generation_) {
++    return;
++  }
++  // macOS may keep earlier utterances in the transcript or drop them, so send
++  // only what has not been sent yet.
++  std::u16string text = transcript;
++  if (!committed_.empty() && text.starts_with(committed_)) {
++    text.erase(0, committed_.size());
++  }
++  if (text.find_first_not_of(u" .,?!") == std::u16string::npos) {
++    text.clear();
++  } else if (text.front() == u' ') {
++    text.erase(0, 1);
++  }
++  if (!text.empty()) {
++    // Like Google's service, separate later results from the earlier ones.
++    transcript_ = has_final_result_ ? u" " + text : text;
++    confidence_ = std::clamp(confidence, 0.0, 1.0);
++    failures_ = 0;
++  }
++  if (!is_final && !failed) {
++    if (segment_ended && !audio_ended_) {
++      committed_ = transcript;
++      if (!transcript_.empty()) {
++        SendResult(/*is_provisional=*/false);
++      }
++    } else if (interim_results_ && !text.empty()) {
++      SendResult(/*is_provisional=*/true);
++    }
++    return;
++  }
++
++  CancelTask();
++  const bool had_speech = !transcript_.empty() || !committed_.empty();
++  if (audio_ended_) {
++    SendResult(/*is_provisional=*/false);
++    return;
++  }
++  // macOS ended the task while the page is still listening.
++  if (had_speech) {
++    if (!transcript_.empty()) {
++      SendResult(/*is_provisional=*/false);
++    }
++  } else if (failed &&
++             (!continuous_ || ++failures_ >= kMaxFailuresInARow)) {
++    SendError(media::mojom::SpeechRecognitionErrorCode::kNetwork);
++    return;
++  }
++  if (started_ && continuous_) {
++    StartTask();
++  }
++}
++
++void MacSpeechRecognitionEngine::OnFinalResultTimeout() {
++  CancelTask();
++  SendResult(/*is_provisional=*/false);
++}
++
++void MacSpeechRecognitionEngine::SendResult(bool is_provisional) {
++  std::vector<media::mojom::WebSpeechRecognitionResultPtr> results;
++  // An empty list of results tells the recognizer that there is nothing more.
++  if (!transcript_.empty()) {
++    auto result = media::mojom::WebSpeechRecognitionResult::New();
++    result->is_provisional = is_provisional;
++    result->hypotheses.push_back(
++        media::mojom::SpeechRecognitionHypothesis::New(transcript_,
++                                                       confidence_));
++    results.push_back(std::move(result));
++  }
++  if (!is_provisional) {
++    has_final_result_ |= !transcript_.empty();
++    transcript_.clear();
++    final_result_timer_.Stop();
++  }
++  delegate_->OnSpeechRecognitionEngineResults(results);
++}
++
++void MacSpeechRecognitionEngine::SendError(
++    media::mojom::SpeechRecognitionErrorCode code) {
++  CancelTask();
++  delegate_->OnSpeechRecognitionEngineError(media::mojom::SpeechRecognitionError(
++      code, media::mojom::SpeechAudioErrorDetails::kNone));
++}
++
++void MacSpeechRecognitionEngine::UpdateRecognitionContext(
++    const media::SpeechRecognitionRecognitionContext& recognition_context) {}
++
++void MacSpeechRecognitionEngine::EndRecognition() {
++  started_ = false;
++  waiting_for_authorization_ = false;
++  pending_audio_.clear();
++  final_result_timer_.Stop();
++  CancelTask();
++  weak_factory_.InvalidateWeakPtrs();
++}
++
++int MacSpeechRecognitionEngine::GetDesiredAudioChunkDurationMs() const {
++  return kAudioChunkDurationMs;
++}
++
++}  // namespace content
+diff --git a/content/browser/speech/mac_speech_recognition_engine.h b/content/browser/speech/mac_speech_recognition_engine.h
+new file mode 100644
+index 0000000000..ed50a4c12b
+--- /dev/null
++++ b/content/browser/speech/mac_speech_recognition_engine.h
+@@ -0,0 +1,81 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CONTENT_BROWSER_SPEECH_MAC_SPEECH_RECOGNITION_ENGINE_H_
++#define CONTENT_BROWSER_SPEECH_MAC_SPEECH_RECOGNITION_ENGINE_H_
++
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "base/memory/weak_ptr.h"
++#include "base/timer/timer.h"
++#include "content/browser/speech/speech_recognition_engine.h"
++
++namespace content {
++
++class MacSpeechTask;
++
++// Recognizes web speech with Apple's Speech framework. Unbranded Chromium has
++// no key for Google's speech service. Recognition stays on the device when
++// macOS supports that for the language, and goes to Apple otherwise.
++class MacSpeechRecognitionEngine : public SpeechRecognitionEngine {
++ public:
++  MacSpeechRecognitionEngine(const std::string& language,
++                             bool continuous,
++                             bool interim_results);
++  ~MacSpeechRecognitionEngine() override;
++  MacSpeechRecognitionEngine(const MacSpeechRecognitionEngine&) = delete;
++  MacSpeechRecognitionEngine& operator=(const MacSpeechRecognitionEngine&) =
++      delete;
++
++  // SpeechRecognitionEngine:
++  void StartRecognition() override;
++  void UpdateRecognitionContext(
++      const media::SpeechRecognitionRecognitionContext& recognition_context)
++      override;
++  void EndRecognition() override;
++  void TakeAudioChunk(const AudioChunk& data) override;
++  void AudioChunksEnded() override;
++  int GetDesiredAudioChunkDurationMs() const override;
++
++ private:
++  void OnAuthorization(bool granted);
++  void StartTask();
++  void CancelTask();
++  void OnResult(int generation,
++                const std::u16string& transcript,
++                double confidence,
++                bool segment_ended,
++                bool is_final,
++                bool failed);
++  void OnFinalResultTimeout();
++  void SendResult(bool is_provisional);
++  void SendError(media::mojom::SpeechRecognitionErrorCode code);
++
++  const std::string language_;
++  const bool continuous_;
++  const bool interim_results_;
++
++  std::unique_ptr<MacSpeechTask> task_;
++  // Audio captured before macOS has answered the permission request.
++  std::vector<std::vector<float>> pending_audio_;
++  std::u16string transcript_;
++  // The part of the task's transcript already sent as a final result.
++  std::u16string committed_;
++  bool has_final_result_ = false;
++  double confidence_ = 0;
++  // Identifies the current task so that late callbacks are dropped.
++  int generation_ = 0;
++  int failures_ = 0;
++  bool started_ = false;
++  bool waiting_for_authorization_ = false;
++  bool audio_ended_ = false;
++  base::OneShotTimer final_result_timer_;
++  base::WeakPtrFactory<MacSpeechRecognitionEngine> weak_factory_{this};
++};
++
++}  // namespace content
++
++#endif  // CONTENT_BROWSER_SPEECH_MAC_SPEECH_RECOGNITION_ENGINE_H_
+diff --git a/content/browser/speech/mac_speech_task.h b/content/browser/speech/mac_speech_task.h
+new file mode 100644
+index 0000000000..8bfae6b720
+--- /dev/null
++++ b/content/browser/speech/mac_speech_task.h
+@@ -0,0 +1,65 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#ifndef CONTENT_BROWSER_SPEECH_MAC_SPEECH_TASK_H_
++#define CONTENT_BROWSER_SPEECH_MAC_SPEECH_TASK_H_
++
++#include <memory>
++#include <string>
++#include <vector>
++
++#include "base/functional/callback.h"
++
++namespace content {
++
++// One recognition task of Apple's Speech framework. This header stays free of
++// Chromium audio types: CoreAudio and components/speech both declare an
++// `AudioBuffer`, so they cannot meet in one translation unit.
++class MacSpeechTask {
++ public:
++  enum class Authorization { kGranted, kDenied, kNotDetermined };
++  enum class Failure { kNone, kLanguageNotSupported, kUnavailable };
++
++  // `segment_ended` means macOS has closed an utterance, usually at a pause, and
++  // may start the next transcript from empty. `failed` means macOS stopped the
++  // task with an error. The callback may run on any thread.
++  using ResultCallback =
++      base::RepeatingCallback<void(const std::u16string& transcript,
++                                   double confidence,
++                                   bool segment_ended,
++                                   bool is_final,
++                                   bool failed)>;
++
++  static Authorization GetAuthorization();
++  // `callback` may run on any thread.
++  static void RequestAuthorization(
++      base::RepeatingCallback<void(bool granted)> callback);
++
++  // Returns null and sets `failure` if recognition cannot start.
++  static std::unique_ptr<MacSpeechTask> Create(const std::string& language,
++                                               int sample_rate,
++                                               ResultCallback callback,
++                                               Failure* failure);
++
++  // Cancels the task.
++  ~MacSpeechTask();
++  MacSpeechTask(const MacSpeechTask&) = delete;
++  MacSpeechTask& operator=(const MacSpeechTask&) = delete;
++
++  // Mono samples at the sample rate given to Create().
++  void Append(const std::vector<float>& samples);
++  void EndAudio();
++
++ private:
++  // Holds the Objective-C objects.
++  struct Objects;
++
++  explicit MacSpeechTask(std::unique_ptr<Objects> objects);
++
++  std::unique_ptr<Objects> objects_;
++};
++
++}  // namespace content
++
++#endif  // CONTENT_BROWSER_SPEECH_MAC_SPEECH_TASK_H_
+diff --git a/content/browser/speech/mac_speech_task.mm b/content/browser/speech/mac_speech_task.mm
+new file mode 100644
+index 0000000000..c4fcac6eb3
+--- /dev/null
++++ b/content/browser/speech/mac_speech_task.mm
+@@ -0,0 +1,159 @@
++// Copyright 2026 The Swash Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include "content/browser/speech/mac_speech_task.h"
++
++#import <AVFAudio/AVFAudio.h>
++#import <Speech/Speech.h>
++
++#include <utility>
++
++#include "base/compiler_specific.h"
++#include "base/containers/span.h"
++#include "base/memory/ptr_util.h"
++#include "base/strings/sys_string_conversions.h"
++
++namespace content {
++
++namespace {
++
++// Returns a supported locale for a web language tag such as "ko" or "en-US".
++NSLocale* FindLocale(const std::string& language) {
++  NSString* wanted =
++      language.empty() ? NSLocale.preferredLanguages.firstObject
++                       : base::SysUTF8ToNSString(language);
++  wanted = [wanted stringByReplacingOccurrencesOfString:@"_" withString:@"-"];
++  NSString* code = [wanted componentsSeparatedByString:@"-"].firstObject;
++  NSString* prefix = [code.lowercaseString stringByAppendingString:@"-"];
++  NSLocale* same_language = nil;
++  for (NSLocale* locale in SFSpeechRecognizer.supportedLocales) {
++    NSString* identifier =
++        [locale.localeIdentifier stringByReplacingOccurrencesOfString:@"_"
++                                                           withString:@"-"];
++    if ([identifier caseInsensitiveCompare:wanted] == NSOrderedSame) {
++      return locale;
++    }
++    if (![identifier hasPrefix:prefix]) {
++      continue;
++    }
++    // Prefer the most common region of the language.
++    if (!same_language || [identifier isEqualToString:@"ko-KR"] ||
++        [identifier isEqualToString:@"en-US"]) {
++      same_language = locale;
++    }
++  }
++  return same_language;
++}
++
++}  // namespace
++
++struct MacSpeechTask::Objects {
++  SFSpeechRecognizer* __strong recognizer;
++  SFSpeechAudioBufferRecognitionRequest* __strong request;
++  SFSpeechRecognitionTask* __strong task;
++  AVAudioFormat* __strong format;
++};
++
++// static
++MacSpeechTask::Authorization MacSpeechTask::GetAuthorization() {
++  switch (SFSpeechRecognizer.authorizationStatus) {
++    case SFSpeechRecognizerAuthorizationStatusAuthorized:
++      return Authorization::kGranted;
++    case SFSpeechRecognizerAuthorizationStatusNotDetermined:
++      return Authorization::kNotDetermined;
++    default:
++      return Authorization::kDenied;
++  }
++}
++
++// static
++void MacSpeechTask::RequestAuthorization(
++    base::RepeatingCallback<void(bool granted)> callback) {
++  [SFSpeechRecognizer
++      requestAuthorization:^(SFSpeechRecognizerAuthorizationStatus status) {
++        callback.Run(status == SFSpeechRecognizerAuthorizationStatusAuthorized);
++      }];
++}
++
++// static
++std::unique_ptr<MacSpeechTask> MacSpeechTask::Create(
++    const std::string& language,
++    int sample_rate,
++    ResultCallback callback,
++    Failure* failure) {
++  NSLocale* locale = FindLocale(language);
++  SFSpeechRecognizer* recognizer =
++      locale ? [[SFSpeechRecognizer alloc] initWithLocale:locale] : nil;
++  if (!recognizer) {
++    *failure = Failure::kLanguageNotSupported;
++    return nullptr;
++  }
++  if (!recognizer.available) {
++    *failure = Failure::kUnavailable;
++    return nullptr;
++  }
++
++  auto objects = std::make_unique<Objects>();
++  objects->recognizer = recognizer;
++  objects->request = [[SFSpeechAudioBufferRecognitionRequest alloc] init];
++  objects->request.shouldReportPartialResults = YES;
++  objects->request.requiresOnDeviceRecognition =
++      recognizer.supportsOnDeviceRecognition;
++  if (@available(macOS 13, *)) {
++    objects->request.addsPunctuation = YES;
++  }
++  objects->format =
++      [[AVAudioFormat alloc] initStandardFormatWithSampleRate:sample_rate
++                                                     channels:1];
++  objects->task = [recognizer
++      recognitionTaskWithRequest:objects->request
++                   resultHandler:^(SFSpeechRecognitionResult* result,
++                                   NSError* error) {
++                     SFTranscription* best = result.bestTranscription;
++                     double confidence = 0;
++                     for (SFTranscriptionSegment* segment in best.segments) {
++                       confidence += segment.confidence;
++                     }
++                     if (best.segments.count) {
++                       confidence /= best.segments.count;
++                     }
++                     callback.Run(
++                         base::SysNSStringToUTF16(best.formattedString ?: @""),
++                         confidence, result.speechRecognitionMetadata != nil,
++                         result.isFinal, error != nil);
++                   }];
++  *failure = Failure::kNone;
++  return base::WrapUnique(new MacSpeechTask(std::move(objects)));
++}
++
++MacSpeechTask::MacSpeechTask(std::unique_ptr<Objects> objects)
++    : objects_(std::move(objects)) {}
++
++MacSpeechTask::~MacSpeechTask() {
++  [objects_->task cancel];
++}
++
++void MacSpeechTask::Append(const std::vector<float>& samples) {
++  if (samples.empty()) {
++    return;
++  }
++  AVAudioPCMBuffer* buffer =
++      [[AVAudioPCMBuffer alloc] initWithPCMFormat:objects_->format
++                                    frameCapacity:samples.size()];
++  if (!buffer) {
++    return;
++  }
++  buffer.frameLength = samples.size();
++  // SAFETY: the buffer was allocated with room for `samples.size()` frames.
++  UNSAFE_BUFFERS(
++      base::span<float>(buffer.floatChannelData[0], samples.size()))
++      .copy_from(samples);
++  [objects_->request appendAudioPCMBuffer:buffer];
++}
++
++void MacSpeechTask::EndAudio() {
++  [objects_->request endAudio];
++}
++
++}  // namespace content
+diff --git a/content/browser/speech/speech_recognition_manager_impl.cc b/content/browser/speech/speech_recognition_manager_impl.cc
+index ceecca8afd..5f82e2928e 100644
+--- a/content/browser/speech/speech_recognition_manager_impl.cc
++++ b/content/browser/speech/speech_recognition_manager_impl.cc
+@@ -24,6 +24,9 @@
+ #include "content/browser/renderer_host/media/media_stream_manager.h"
+ #include "content/browser/renderer_host/media/media_stream_ui_proxy.h"
+ #include "content/browser/speech/network_speech_recognition_engine_impl.h"
++#if BUILDFLAG(IS_MAC)
++#include "content/browser/speech/mac_speech_recognition_engine.h"
++#endif
+ #include "content/browser/speech/speech_recognizer_impl.h"
+ #include "content/browser/web_contents/web_contents_impl.h"
+ #include "content/public/browser/browser_context.h"
+@@ -899,6 +902,14 @@ int SpeechRecognitionManagerImpl::CreateSession(
+   }
+ #endif  //! BUILDFLAG(IS_FUCHSIA)
+ 
++#if BUILDFLAG(IS_MAC)
++  // Swash has no key for Google's speech service, so use macOS recognition.
++  if (!speech_recognition_engine) {
++    speech_recognition_engine = std::make_unique<MacSpeechRecognitionEngine>(
++        config.language, config.continuous, config.interim_results);
++  }
++#endif
++
+   if (!speech_recognition_engine) {
+     // A NetworkSpeechRecognitionEngineImpl (and corresponding Config) is
+     // required only when using SpeechRecognizerImpl, which performs the audio
 diff --git a/content/browser/webui/web_ui_data_source_impl.cc b/content/browser/webui/web_ui_data_source_impl.cc
 index b250500d53..75b07d7253 100644
 --- a/content/browser/webui/web_ui_data_source_impl.cc

@@ -18,6 +18,8 @@ Swash is a Chromium-based browser for Apple Silicon Macs, with a monochrome desi
 - **언어**: 설정 → 언어 → 브라우저 언어에서 한국어나 English를 고릅니다. Mac의 언어 설정과 따로 적용됩니다.
 - **업데이트**: Swash가 이 저장소의 Releases에서 새 버전을 확인하고 내려받습니다. 내려받은 파일은 서명을 확인한 뒤, Swash를 종료하거나 다시 시작할 때 설치됩니다. 설정 → Swash 정보에서 바로 확인할 수도 있습니다.
 - **확장 프로그램**: Chrome 웹 스토어의 확장을 그대로 사용할 수 있습니다.
+- **음성 입력**: 웹페이지의 마이크 받아쓰기는 Apple 음성 인식을 씁니다.
+- **아직 안 되는 것**: DRM 보호 영상, 피싱·악성 사이트 차단, Touch ID 패스키. 자세한 내용은 [docs/feature-gaps.md](docs/feature-gaps.md)에 있습니다.
 
 ## 소스에서 빌드
 
